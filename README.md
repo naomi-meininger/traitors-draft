@@ -36,6 +36,17 @@ It's a static site (`index.html`) hosted on GitHub Pages, with Firebase (free Sp
 3. Teams pick on their turn. You can pick for an absent team, undo the last pick or reset the draft.
 4. After each episode, log events in the **Scoring log**. **Everyone still in survived this episode** gives the survival points in one click.
 
+## Troubleshooting sign-in
+
+The sign-in message ends with a Firebase error code in brackets.
+
+- `auth/unauthorized-domain`: add `naomi-meininger.github.io` under **Authentication → Settings → Authorized domains**.
+- `auth/operation-not-allowed`: enable **Google** under **Authentication → Sign-in method**.
+- `auth/configuration-not-found`: the API key in `firebase-config.js` can't find this project's sign-in setup.
+  1. Compare every value in `firebase-config.js` with **Project settings → General → Your apps → SDK setup and configuration → Config**, then re-paste.
+  2. In [Google Cloud → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials?project=traitors-fantasy-draft), open **Browser key (auto created by Firebase)**. Under API restrictions, either choose **Don't restrict key** or make sure **Identity Toolkit API** is in the list. Under website restrictions, either set none or include `naomi-meininger.github.io/*`.
+  3. In [Google Cloud → Identity Toolkit API](https://console.cloud.google.com/apis/library/identitytoolkit.googleapis.com?project=traitors-fantasy-draft), make sure it says **API Enabled**.
+
 ## Default scoring
 
 | Event | Points |
