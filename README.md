@@ -9,6 +9,15 @@ A fantasy draft league website for **The Traitors US, Season 5** (Peacock, premi
 
 It's a static site (`index.html`) hosted on GitHub Pages, with Firebase (free Spark plan) for sign-in and the shared database.
 
+## Links
+
+- **Live site:** <https://naomi-meininger.github.io/traitors-draft/>
+- **Firebase project (`traitors-fantasy-draft`):** <https://console.firebase.google.com/project/traitors-fantasy-draft/overview>
+  - [Web app config](https://console.firebase.google.com/project/traitors-fantasy-draft/settings/general/web:NDI3MzU4N2ItOGI2ZS00NjI1LTlkMDEtZTkxNDdlYTY2OWI3) (values live in [`firebase-config.js`](firebase-config.js))
+  - [Authentication: users and authorized domains](https://console.firebase.google.com/project/traitors-fantasy-draft/authentication/users)
+  - [Firestore data](https://console.firebase.google.com/project/traitors-fantasy-draft/firestore/databases/-default-/data)
+  - [Firestore rules](https://console.firebase.google.com/project/traitors-fantasy-draft/firestore/databases/-default-/rules) (keep in sync with [`firestore.rules`](firestore.rules))
+
 ## One-time setup (about 10 minutes)
 
 1. **Create a Firebase project.** Go to <https://console.firebase.google.com>, click **Add project**, give it a name (e.g. `traitors-draft`) and turn Google Analytics off. No billing is needed.
