@@ -111,7 +111,7 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
   <div id="authBox" class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px" hidden></div>
   <div id="createBox" hidden>
    <h3>No league here yet</h3>
-   <p class="muted small">Create it and you become the commissioner: you start the draft and log what happens each episode.</p>
+   <p class="muted small">Create it and you become the commissioner: you start the draft and log each episode. You can still play, and you can hand the role to a friend anytime.</p>
    <button class="go" id="createBtn">Create the league</button>
   </div>
   <div id="joinBox" hidden>
@@ -138,8 +138,10 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
   </div>
   <div id="doneBox" hidden><h3>The draft is sealed</h3><p class="muted">Every seat is claimed. Now we wait for the murders.</p></div>
   <h3 style="margin-top:20px">Teams</h3>
+  <p id="commLine" class="muted small" style="margin:0"></p>
   <ul class="list" id="teamList" style="max-height:none"></ul>
   <div class="row" style="margin-top:12px"><button id="resetBtn" hidden>Reset draft</button></div>
+  <div id="handBox" class="row" style="margin-top:12px" hidden><label>Hand the commissioner role to<select id="handSel"></select></label><button id="handBtn">Hand over</button></div>
  </div>
 </div></main>
 
@@ -250,6 +252,10 @@ function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id
   $("pickBtn").textContent=!can?"Waiting for your turn":S.sel?`Draft ${BY[S.sel].name}${d.clock!==S.me?" for "+teamName(d.clock):""}`:"Choose a player";
   $("undoBtn").hidden=!(S.admin&&S.picks.length)}
  $("resetBtn").hidden=!(S.admin&&!setup);
+ const comm=lg.commissioner,ct=S.teams.find(t=>t.id===comm);
+ $("commLine").textContent=!S.league?"":comm===S.me?"You're the commissioner. You can still join and play.":`Commissioner: ${ct?(ct.owner||ct.name):"someone without a team yet"}`;
+ const others=S.teams.filter(t=>t.id!==S.me);$("handBox").hidden=!(S.admin&&others.length);
+ const opts=others.map(t=>`<option value="${esc(t.id)}">${esc(t.owner||"Player")} (${esc(t.name)})</option>`).join("");if($("handSel").dataset.o!==opts){$("handSel").dataset.o=opts;$("handSel").innerHTML=opts}
  const order=lg.order.length?lg.order:S.teams.map(t=>t.id);
  const ids=[...new Set([...order,...S.teams.map(t=>t.id)])].filter(id=>S.teams.some(t=>t.id===id));
  $("teamList").innerHTML=ids.map((id,i)=>`<li style="display:flex;justify-content:space-between;gap:8px;padding:8px 4px;align-items:center"><span class="chip"><span class="dot" style="background:${teamColor(id)}"></span>${lg.order.length?(i+1)+". ":""}${esc(teamName(id))}</span><span class="muted small">${esc(S.teams.find(t=>t.id===id)?.owner||"")}${id===S.me?" (you)":""}</span>${S.admin&&setup?`<button class="sm" data-kick="${esc(id)}">Remove</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">No one has joined yet.</li>';
@@ -297,6 +303,9 @@ $("file").addEventListener("change",async()=>{const f=$("file").files[0],pid=upF
 
 async function shrink(f){const img=await createImageBitmap(f),k=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
 $("authBox").addEventListener("click",e=>{if(e.target.id==="inBtn")auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err=>toast(err?.code==="auth/unauthorized-domain"?"Add this site's domain to Firebase Auth's authorized domains (see README).":"Sign-in didn't finish. Try again."));if(e.target.id==="outBtn")auth.signOut()});
+let hArmed=0;$("handBtn").addEventListener("click",async e=>{const b=e.currentTarget,to=$("handSel").value,t=S.teams.find(x=>x.id===to);if(!t)return;
+ if(Date.now()-hArmed>4000){hArmed=Date.now();b.textContent="Click again to confirm";setTimeout(()=>b.textContent="Hand over",4000);return}hArmed=0;b.textContent="Hand over";
+ try{await db.doc("league/main").set({...L(),commissioner:to});toast(`${t.owner||t.name} is now the commissioner.`)}catch(err){fail(err)}});
 $("createBtn").addEventListener("click",async()=>{try{await db.doc("league/main").set({...L(),commissioner:S.me});toast("League created. You're the commissioner.")}catch(err){fail(err)}});
 
 render();

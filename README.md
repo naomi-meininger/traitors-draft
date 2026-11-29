@@ -18,7 +18,7 @@ It's a static site (`index.html`) hosted on GitHub Pages, with Firebase (free Sp
 5. **Paste the security rules.** In Firestore, open the **Rules** tab, replace everything with the contents of [`firestore.rules`](firestore.rules) and click **Publish**.
 6. **Get your web config.** Go to **Project settings** (gear icon) → **Your apps** → the **</>** (Web) icon, register an app (no hosting needed) and copy the `firebaseConfig` values.
 7. **Paste the config.** Edit [`firebase-config.js`](firebase-config.js) in this repo (the pencil icon on GitHub works), replace each `PASTE_…` value, and commit. The web config is meant to be public; the rules protect the data.
-8. **Open the site** at <https://naomi-meininger.github.io/traitors-draft/>. Sign in, then click **Create the league**. Whoever creates the league becomes the commissioner, so do this first yourself.
+8. **Open the site** at <https://naomi-meininger.github.io/traitors-draft/>. Sign in, then click **Create the league**. Whoever creates the league becomes the commissioner. The commissioner can still join and play, and can hand the role to any player who has joined (**Hand the commissioner role to…** under Teams).
 
 ## Running the league
 

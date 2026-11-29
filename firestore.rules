@@ -13,8 +13,10 @@ service cloud.firestore {
     match /league/main {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.commissioner == request.auth.uid;
+      // The commissioner can hand the role to any player who has joined with a team.
       allow update: if isCommissioner()
-                    && request.resource.data.commissioner == resource.data.commissioner;
+                    && (request.resource.data.commissioner == resource.data.commissioner
+                        || exists(/databases/$(database)/documents/teams/$(request.resource.data.commissioner)));
       allow delete: if isCommissioner();
     }
 
