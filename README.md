@@ -5,7 +5,7 @@ A fantasy draft league for **The Traitors US, Season 5** (Peacock, premieres Thu
 - **Round table draft**: a snake draft around a round table with all 23 players. The commissioner shuffles the order and teams pick on their turn.
 - **Live standings**: the commissioner logs what happens each episode (shields, murders, banishments, Traitor reveals). Every team's points update right away for everyone.
 - **Scoring log and editable rules**: point values can be changed in the page.
-- **Portrait gallery**: the commissioner can upload a photo for each player. Without one, the player shows as a hooded cloak.
+- **Portrait gallery**: the commissioner can upload a photo for each player. Without one, the player shows as a hooded cloak. Each portrait links to Peacock's official cast page.
 
 ## Default scoring
 

@@ -8,38 +8,36 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: candlelit, conspiratorial, a little camp — a night in the Highland castle.
-   IDEA: the round table and the castle's portrait gallery; each player is a seat and a framed portrait.
-   PICTURE: a big SVG round table, 23 seats with portraits (or hooded cloaks), ringed in team colours, crimson for Traitors.
-   COLOUR and TYPE: night-only: black-forest tartan, bone ink, cloak crimson, candle glow; Cinzel Decorative + Cinzel + Source Sans 3.
-   LAYOUT: title over candle glow; table left, draft panel right (stacks under 900px); standings, log, rules, gallery. */
-:root{color-scheme:dark;--bg:#07130e;--bg2:#0e2219;--card:#11271d;--ink:#efe6d6;--mute:#a7b3a8;--line:#2a4436;--crim:#c1152f;--crim2:#7d0c1e;--glow:#f2b55a;--wood:#3a2616;--wood2:#5c3d22}
+   IDEA: the castle's red drawing room: damask walls, gilt-framed portraits, the round table.
+   PICTURE: a big SVG round table, 23 seats with portraits (or hooded cloaks), ringed in team colours; Traitors ringed in black and blood.
+   COLOUR and TYPE: night-only: oxblood damask, antique gold, bone ink; Cinzel Decorative + Cinzel + Source Sans 3.
+   LAYOUT: gold title with dagger over candle glow; table left, draft panel right (stacks under 900px); standings, log, rules, gallery. */
+:root{color-scheme:dark;--bg:#3b0a12;--bg2:#2a060c;--card:#26050a;--ink:#f3e8d6;--mute:#d2b9a8;--line:#6e3a2a;--crim:#9e1024;--crim2:#5e0814;--glow:#e8c47a;--gold:#c99a4b;--wood:#3a2616;--wood2:#5c3d22;--trait:#ff5a70}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;background:
- repeating-linear-gradient(90deg,rgba(193,21,47,.07) 0 2px,transparent 2px 52px),
- repeating-linear-gradient(0deg,rgba(193,21,47,.07) 0 2px,transparent 2px 52px),
- repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 16px,transparent 16px 52px),
- repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 16px,transparent 16px 52px),var(--bg)}
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='130' viewBox='0 0 90 130'%3E%3Cg fill='%23000' fill-opacity='.16'%3E%3Cpath d='M45 8c11 15 24 24 24 42s-13 29-24 38c-11-9-24-20-24-38S34 23 45 8z'/%3E%3Cpath d='M0 73c8 10 14 16 14 28S8 120 0 125zM90 73c-8 10-14 16-14 28s6 19 14 24z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23e8c47a' stroke-opacity='.07' stroke-width='2'%3E%3Cpath d='M45 26c6 8 12 14 12 24s-6 16-12 21c-6-5-12-11-12-21s6-16 12-24z'/%3E%3Cpath d='M45 92v30M33 110h24'/%3E%3C/g%3E%3C/svg%3E"),
+ radial-gradient(ellipse at 50% 0,#56111c,transparent 60%),var(--bg)}
 .band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-family:"Cinzel Decorative",Cinzel,serif;font-size:clamp(34px,5.4vw,56px);font-weight:900;letter-spacing:.01em;text-shadow:0 0 30px rgba(242,181,90,.35)}
-h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:16px}
+h1{font-family:"Cinzel Decorative",Cinzel,serif;font-size:clamp(34px,5.4vw,56px);font-weight:900;letter-spacing:.01em;background:linear-gradient(180deg,#fbe7b0 10%,#d6a752 55%,#9c6b26);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:16px;color:var(--glow)}
 h3{font-size:20px;margin-bottom:6px}
-.top{position:relative;padding-bottom:16px;overflow:hidden}
-.top::before{content:"";position:absolute;inset:-40% 20% auto;height:420px;background:radial-gradient(closest-side,rgba(242,181,90,.22),transparent);pointer-events:none}
+.top{position:relative;padding-bottom:16px}
+.top::before{content:"";position:absolute;inset:-160px 15% auto;height:520px;background:radial-gradient(closest-side,rgba(242,181,90,.22),transparent);pointer-events:none}
 @media(prefers-reduced-motion:no-preference){.top::before{animation:flick 3.2s ease-in-out infinite alternate}@keyframes flick{0%{opacity:.75}40%{opacity:1}55%{opacity:.82}100%{opacity:.95}}}
 .top .wrap{position:relative;display:flex;gap:20px;align-items:center}
-.top svg{width:64px;height:64px;flex:none}
+.top svg{width:44px;height:96px;flex:none}
 .sub{color:var(--mute);margin:8px 0 0;font-size:17px}
 .board .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
 @media(max-width:900px){.board .wrap{grid-template-columns:minmax(0,1fr)}}
 #table{width:100%;height:auto;display:block;max-width:660px;margin:0 auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
 #table .seat{cursor:pointer}
 #table .seat:focus-visible circle.ring{stroke:#fff;stroke-width:6}
-.panel{background:linear-gradient(180deg,#13291f,#0d1f17);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.panel{background:linear-gradient(180deg,#2e070d,#1c0408);border:1px solid var(--gold);border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .muted{color:var(--mute)}.small{font-size:14px}
 input,select,button{font:inherit;font-size:16px}
-input,select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#081710;color:var(--ink);width:100%}
+input,select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#170306;color:var(--ink);width:100%}
 button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;font-weight:600}
 button.go{background:linear-gradient(180deg,var(--crim),var(--crim2));border-color:var(--crim);color:#fff}
 button.sm{min-height:36px;padding:4px 10px;font-size:14px}
@@ -50,22 +48,22 @@ label{display:block;font-size:14px;font-weight:600}label input,label select{marg
 .list{list-style:none;margin:12px 0 0;padding:0;max-height:440px;overflow:auto;border-top:1px solid var(--line)}
 .list li{border-bottom:1px solid var(--line)}
 .pl{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:none;border:0;border-radius:0;padding:8px 6px;font-weight:400}
-.pl[aria-pressed=true]{background:rgba(193,21,47,.16);box-shadow:inset 4px 0 0 var(--crim)}
+.pl[aria-pressed=true]{background:rgba(232,196,122,.12);box-shadow:inset 4px 0 0 var(--glow)}
 .pl span:last-child{margin-left:auto;text-align:right}
-.av{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:#1b3328;display:block}
+.av{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:#4a1a20;display:block}
 .av.sm{width:28px;height:28px}
 .clock{font-family:Cinzel,serif;font-size:26px;margin:4px 0 12px;color:var(--glow)}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:14px;background:var(--bg2);white-space:nowrap}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
 .teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
-.team{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.team{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:16px}
 .team header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .team .pts{font-family:Cinzel,serif;font-size:34px;color:var(--glow);white-space:nowrap}
 .team ul{list-style:none;padding:0;margin:10px 0 0}
 .team li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--line)}
 .team li .r{margin-left:auto;white-space:nowrap}
 .out{text-decoration:line-through;color:var(--mute)}
-.tr{color:#ff5a6e;font-weight:700}
+.tr{color:var(--trait);font-weight:700}
 .dark{background:rgba(0,0,0,.28)}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -73,15 +71,17 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px}
-.por{background:linear-gradient(180deg,#5c3d22,#2c1c0f);padding:8px;border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(242,181,90,.35)}
-.por .pic{position:relative;aspect-ratio:4/5;background:radial-gradient(circle at 50% 30%,#21382d,#0b1a13);overflow:hidden;border-radius:3px}
+.por{background:linear-gradient(135deg,#f0d28a,#a87632 30%,#e6c06e 55%,#7d5420 80%,#d6aa5a);padding:9px;border-radius:4px;box-shadow:0 10px 24px rgba(0,0,0,.55)}
+.por{display:flex;flex-direction:column}.por .inner{flex:1;background:#1c0408;padding:6px;border-radius:2px}
+.por .pic{position:relative;aspect-ratio:4/5;background:radial-gradient(circle at 50% 30%,#5a1620,#1a0307);overflow:hidden;border-radius:3px}
 .por .pic img,.por .pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .por.isout .pic img,.por.isout .pic svg{filter:grayscale(1) brightness(.6)}
 .stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);font-family:Cinzel,serif;font-weight:700;font-size:18px;color:#ff4d63;border:3px solid #ff4d63;padding:2px 10px;border-radius:4px;background:rgba(0,0,0,.45);white-space:nowrap}
-.cloak{position:absolute;top:8px;right:8px;background:var(--crim);color:#fff;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px}
+.cloak{position:absolute;top:8px;right:8px;background:#000;color:var(--trait);border:1px solid var(--trait);font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px}
 .por .cap{padding:8px 4px 2px}
 .por .cap b{display:block;font-family:Cinzel,serif;font-size:16px;line-height:1.2}
 .por .cap .muted{font-size:13px}
+.por .bio{display:inline-block;margin-top:6px;font-size:13px;color:var(--glow)}
 .por .meta{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:6px;font-size:13px}
 .por .meta .chip{font-size:13px;overflow:hidden;text-overflow:ellipsis}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
@@ -95,7 +95,7 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
 </defs></svg>
 
 <header class="band top"><div class="wrap">
- <svg viewBox="0 0 100 125" style="color:var(--crim)" aria-hidden="true"><use href="#hood"/></svg>
+ <svg viewBox="0 0 44 96" aria-hidden="true"><defs><linearGradient id="gd" x1="0" x2="1"><stop offset="0" stop-color="#fbe7b0"/><stop offset=".5" stop-color="#c99a4b"/><stop offset="1" stop-color="#8a5a1e"/></linearGradient></defs><path d="M22 2L27 58H17Z" fill="url(#gd)"/><path d="M22 2V58" stroke="#5e3b10" stroke-width="1"/><rect x="4" y="57" width="36" height="6" rx="3" fill="url(#gd)"/><rect x="18.5" y="63" width="7" height="22" rx="2" fill="#5c1a12"/><circle cx="22" cy="89" r="5" fill="url(#gd)"/></svg>
  <div><h1 id="lname">The Traitors Draft League</h1>
  <p class="sub">Season 5 · Peacock · the castle doors open Thursday, Jan 14 at 9pm ET with two episodes, then weekly</p></div>
 </div></header>
@@ -169,6 +169,7 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
 <script>
 {
 const CAST=[["bianca","Bianca Del Rio","RuPaul's Drag Race"],["boman","Boman Martinez-Reid","TikTok creator"],["bronwyn","Bronwyn Newport","RHO Salt Lake City"],["casey","Casey Wilson","Actress, ex-SNL"],["chloe","Chloe Kim","Olympic snowboarder"],["cody","Cody Simpson","Singer"],["craig","Craig Conover","Southern Charm"],["cynthia","Cynthia Bailey","RHO Atlanta"],["dominic","Dominic Monaghan","Lord of the Rings, Lost"],["emira","Emira D'Spain","Next Gen NYC"],["gizelle","Gizelle Bryant","RHO Potomac"],["iain","Iain Stirling","Love Island narrator"],["jag","Jag Bains","Big Brother, Amazing Race"],["jana","JaNa Craig","Love Island USA"],["joey","Joey Graziadei","The Bachelor"],["johnny","Johnny Sibilly","Actor, Hacks"],["kristin","Kristin Chenoweth","Wicked, Broadway"],["michele","Michele Fitzgerald","Survivor, The Challenge"],["q","Q Burdette","Survivor"],["rachel","Rachel Robinson","The Challenge"],["rashad","Rashad Jennings","Ex-NFL, DWTS winner"],["taylor","Taylor Hale","Big Brother winner"],["whitney","Whitney Leavitt","Secret Lives of Mormon Wives"]].map(([id,name,show])=>({id,name,show}));
+const BIO="https://www.peacocktv.com/blog/the-traitors-season-5-cast";
 const BY=Object.fromEntries(CAST.map(c=>[c.id,c]));
 const RULES=[["survive","Survived an episode",2],["shield","Won a shield",5],["mission","Mission standout (added money to the pot)",3],["vote","Voted for a Traitor at the round table",2],["dodge","Survived a round table with votes against them",3],["traitor","Revealed as an original Traitor",10],["recruit","Recruited or blackmailed into a Traitor",8],["murder","Got a murder past the castle (per Traitor)",3],["cumming","Alan Cumming moment (commissioner's bonus)",3],["final","Made the final",10],["win","Won a share of the pot",25],["banished","Banished",0],["murdered","Murdered",0]];
 const RL=Object.fromEntries(RULES.map(r=>[r[0],r[1]]));
@@ -202,12 +203,12 @@ function drawTable(){const own=ownerOf(),d=draft(),cx=300,cy=300,R=240;
  <circle cx="${cx}" cy="${cy}" r="120" fill="url(#cg)"/>
  ${[0,1,2].map(i=>{const a=-Math.PI/2+i*2.094,x=cx+70*Math.cos(a),y=cy+20+70*Math.sin(a);return`<rect x="${x-5}" y="${y-28}" width="10" height="28" rx="2" fill="#efe2c4"/><ellipse class="fl" cx="${x}" cy="${y-36}" rx="4.5" ry="9" fill="#ffcf6b"/>`}).join("")}`;
  CAST.forEach((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/CAST.length,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),o=own[c.id],st=stats(c.id),sel=S.sel===c.id,u=photo(c.id);
-  const ring=st.tr?"var(--crim)":o?teamColor(o):"#3c5a4b";
+  const ring=st.tr?"#ff5a70":o?teamColor(o):"#8a5a3a";
   g+=`<g class="seat" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}${o?", drafted by "+esc(teamName(o)):""}${st.out?", "+st.out:""}" ${st.out?'filter="url(#gs)" opacity=".55"':""}>
   <title>${esc(c.name)} · ${esc(c.show)}${o?" · "+esc(teamName(o)):""}</title>
   <clipPath id="c${i}"><circle cx="${x}" cy="${y}" r="27"/></clipPath>
-  <circle cx="${x}" cy="${y}" r="27" fill="#0c1c15"/>
-  ${u?`<image href="${esc(u)}" x="${x-27}" y="${y-27}" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${i})"/>`:`<g clip-path="url(#c${i})" style="color:${o?teamColor(o):"#2f4a3d"}"><use href="#hood" x="${x-22}" y="${y-20}" width="44" height="55"/></g><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#efe6d6" font-family="Source Sans 3,sans-serif">${initials(c.name)}</text>`}
+  ${st.tr?`<circle cx="${x}" cy="${y}" r="33" fill="none" stroke="#000" stroke-width="4"/>`:""}<circle cx="${x}" cy="${y}" r="27" fill="#1a0507"/>
+  ${u?`<image href="${esc(u)}" x="${x-27}" y="${y-27}" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${i})"/>`:`<g clip-path="url(#c${i})" style="color:${o?teamColor(o):"#5a1a24"}"><use href="#hood" x="${x-22}" y="${y-20}" width="44" height="55"/></g><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#efe6d6" font-family="Source Sans 3,sans-serif">${initials(c.name)}</text>`}
   <circle class="ring" cx="${x}" cy="${y}" r="29" fill="none" stroke="${ring}" stroke-width="${o||st.tr?5:2}"/>
   ${sel?`<circle cx="${x}" cy="${y}" r="36" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`:""}
   ${st.out?`<line x1="${x-21}" y1="${y-21}" x2="${x+21}" y2="${y+21}" stroke="#ff4d63" stroke-width="5" stroke-linecap="round"/>`:""}</g>`});
@@ -245,9 +246,10 @@ function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id
  $("evList").innerHTML=S.events.map(e=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 4px;align-items:center"><span style="display:flex;gap:10px;align-items:center">${BY[e.player]?avatar(e.player,"av sm"):""}<span><b>${esc(BY[e.player]?.name||"Unknown")}</b> · ${esc(RL[e.type]||e.type)} <span class="muted small">Ep ${esc(e.ep)} · ${P(e.type)>0?"+":""}${P(e.type)}</span></span></span>${S.admin?`<button class="sm" data-del="${esc(e.id)}" aria-label="Delete event">Delete</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">Nothing logged yet. The first episodes drop Jan 14.</li>';
  $("rules").innerHTML=RULES.map(([k,l])=>`<tr><td>${l}</td><td class="n">${S.admin?`<input type="number" data-pt="${k}" value="${P(k)}" aria-label="Points for ${l}">`:P(k)}</td></tr>`).join("");
  $("galNote").textContent="All 23 players as announced by Peacock on Nov 17, 2026."+(assets?" As commissioner, tap Add photo on a portrait to upload a picture of that player.":"");
- $("gallery").innerHTML=CAST.map(c=>{const st=stats(c.id),o=own[c.id],u=photo(c.id);return`<figure class="por${st.out?" isout":""}" style="margin:0"><div class="pic">${u?`<img src="${esc(u)}" alt="${esc(c.name)}">`:hoodSvg(o?teamColor(o):"#2f4a3d")}${st.tr?'<span class="cloak">Traitor</span>':""}${st.out?`<span class="stamp">${st.out==="murdered"?"Murdered":"Banished"}</span>`:""}</div>
+ $("gallery").innerHTML=CAST.map(c=>{const st=stats(c.id),o=own[c.id],u=photo(c.id);return`<figure class="por${st.out?" isout":""}" style="margin:0"><div class="inner"><div class="pic">${u?`<img src="${esc(u)}" alt="${esc(c.name)}">`:hoodSvg(o?teamColor(o):"#5a1a24")}${st.tr?'<span class="cloak">Traitor</span>':""}${st.out?`<span class="stamp">${st.out==="murdered"?"Murdered":"Banished"}</span>`:""}</div>
   <figcaption class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.show)}</span><div class="meta">${o?`<span class="chip"><span class="dot" style="background:${teamColor(o)}"></span>${esc(teamName(o))}</span>`:'<span class="muted">Undrafted</span>'}<b style="font-family:inherit;color:var(--glow)">${st.pts} pts</b></div>
-  ${assets?`<div class="row" style="margin-top:8px"><button class="sm" data-up="${c.id}">${u?"Change photo":"Add photo"}</button>${u?`<button class="sm" data-rm="${c.id}">Remove</button>`:""}</div>`:""}</figcaption></figure>`}).join("");
+  <a class="bio" href="${BIO}">See them on Peacock ↗</a>
+  ${assets?`<div class="row" style="margin-top:8px"><button class="sm" data-up="${c.id}">${u?"Change photo":"Add photo"}</button>${u?`<button class="sm" data-rm="${c.id}">Remove</button>`:""}</div>`:""}</figcaption></div></figure>`}).join("");
  resolveNames(ids)}
 
 async function resolveNames(ids){if(!user)return;const miss=ids.filter(id=>!(id in S.names));if(!miss.length)return;miss.forEach(id=>S.names[id]="");try{const ps=await user.profiles(miss);let ch=false;for(const id of miss){const n=ps?.[id]?.name||"";if(n){S.names[id]=n;ch=true}}if(ch)render()}catch(e){}}
