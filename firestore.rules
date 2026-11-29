@@ -29,19 +29,32 @@ service cloud.firestore {
       allow delete: if (signedIn() && request.auth.uid == uid) || isCommissioner();
     }
 
-    // Picks: only while drafting, only for your own team (commissioner can pick for anyone).
-    match /picks/{pickId} {
+    // Picks are keyed by player id. Only while drafting, only for your own team
+    // (the commissioner can pick for anyone).
+    match /picks/{playerId} {
       allow read: if true;
       allow create: if signedIn() && exists(leaguePath()) && league().status == 'draft'
+                    && request.resource.data.player == playerId
                     && (request.resource.data.by == request.auth.uid || isCommissioner());
       allow update, delete: if isCommissioner();
     }
 
-    // Scoring events and player photos: commissioner only.
+    function ownsPlayer(playerId) {
+      return exists(/databases/$(database)/documents/picks/$(playerId))
+        && get(/databases/$(database)/documents/picks/$(playerId)).data.by == request.auth.uid;
+    }
+
+    // Scoring events: each player logs for their own picks; the commissioner logs for anyone.
+    // Everyone can delete what they logged; the commissioner can delete anything.
     match /events/{eventId} {
       allow read: if true;
-      allow write: if isCommissioner();
+      allow create: if signedIn() && request.resource.data.by == request.auth.uid
+                    && (isCommissioner() || ownsPlayer(request.resource.data.player));
+      allow update: if isCommissioner();
+      allow delete: if isCommissioner() || (signedIn() && resource.data.by == request.auth.uid);
     }
+
+    // Player photos: commissioner only.
     match /photos/{playerId} {
       allow read: if true;
       allow write: if isCommissioner()

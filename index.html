@@ -159,6 +159,7 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
     <label>What happened<select id="evType"></select></label>
     <label style="flex:0 1 110px">Episode<input id="evEp" type="number" min="1" max="20" value="1"></label>
    </div>
+   <p class="muted small" id="evHint" style="margin:10px 0 0"></p>
    <div class="row" style="margin-top:12px"><button class="go">Log it</button><button type="button" id="survBtn">Everyone still in survived this episode</button></div>
   </form>
   <ul class="list" id="evList" style="max-height:520px"></ul>
@@ -166,7 +167,7 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
  <div>
   <h2>How points work</h2>
   <table class="stack"><thead><tr><th>Event</th><th class="n">Points</th></tr></thead><tbody id="rules"></tbody></table>
-  <p class="muted small">Murdered or banished players keep what they earned but stop scoring. Standings update for everyone the moment the commissioner logs an event.</p>
+  <p class="muted small">Murdered or banished players keep what they earned but stop scoring. Each player logs events for their own picks, and standings update for everyone the moment something is logged.</p>
  </div>
 </div></section>
 
@@ -263,8 +264,13 @@ function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id
  $("teamList").innerHTML=ids.map((id,i)=>`<li style="display:flex;justify-content:space-between;gap:8px;padding:8px 4px;align-items:center"><span class="chip"><span class="dot" style="background:${teamColor(id)}"></span>${lg.order.length?(i+1)+". ":""}${esc(teamName(id))}</span><span class="muted small">${esc(S.teams.find(t=>t.id===id)?.owner||"")}${id===S.me?" (you)":""}</span>${S.admin&&setup?`<button class="sm" data-kick="${esc(id)}">Remove</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">No one has joined yet.</li>';
  const rows=ids.map(id=>{const ps=S.picks.filter(p=>p.by===id).map(p=>({...BY[p.player],...stats(p.player)}));return{id,ps,tot:ps.reduce((a,b)=>a+b.pts,0),alive:ps.filter(p=>!p.out).length}}).sort((a,b)=>b.tot-a.tot||b.alive-a.alive);
  $("standings").innerHTML=S.picks.length?rows.map((r,i)=>`<article class="team"><header><span class="chip"><span class="dot" style="background:${teamColor(r.id)}"></span>${i+1}. ${esc(teamName(r.id))}</span><span class="pts">${r.tot}</span></header><p class="muted small" style="margin:4px 0 0">${r.alive} of ${r.ps.length} still in the castle</p><ul>${r.ps.map(p=>`<li>${avatar(p.id,"av sm")}<span class="${p.out?"out":""}">${esc(p.name)}${p.tr?' <span class="tr">Traitor</span>':""}</span><span class="r small muted">${p.out?esc(RL[p.out])+" · ":""}${p.pts} pts</span></li>`).join("")}</ul></article>`).join(""):'<p class="muted">Standings appear once picks are made.</p>';
- $("evForm").hidden=!S.admin;
- $("evList").innerHTML=S.events.map(e=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 4px;align-items:center"><span style="display:flex;gap:10px;align-items:center">${BY[e.player]?avatar(e.player,"av sm"):""}<span><b>${esc(BY[e.player]?.name||"Unknown")}</b> · ${esc(RL[e.type]||e.type)} <span class="muted small">Ep ${esc(e.ep)} · ${P(e.type)>0?"+":""}${P(e.type)}</span></span></span>${S.admin?`<button class="sm" data-del="${esc(e.id)}" aria-label="Delete event">Delete</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">Nothing logged yet. The first episodes drop Jan 14.</li>';
+ const myP=S.picks.filter(x=>x.by===S.me).map(x=>x.player),canLog=S.admin||myP.length>0;
+ $("evForm").hidden=!(S.me&&canLog);
+ const evOpts=(S.admin?CAST:CAST.filter(c=>myP.includes(c.id))).map(c=>`<option value="${c.id}">${esc(c.name)}${!S.admin?"":own[c.id]?" · "+esc(teamName(own[c.id])):""}</option>`).join("");
+ if($("evPlayer").dataset.o!==evOpts){const v=$("evPlayer").value;$("evPlayer").dataset.o=evOpts;$("evPlayer").innerHTML=evOpts;if([...$("evPlayer").options].some(o=>o.value===v))$("evPlayer").value=v}
+ $("survBtn").textContent=S.admin?"Everyone still in survived this episode":"My players still in survived this episode";
+ $("evHint").textContent=S.admin?"As commissioner you can log for any player and delete any entry.":"Log what happened to your own picks. The commissioner can fix mistakes.";
+ $("evList").innerHTML=S.events.map(e=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 4px;align-items:center"><span style="display:flex;gap:10px;align-items:center">${BY[e.player]?avatar(e.player,"av sm"):""}<span><b>${esc(BY[e.player]?.name||"Unknown")}</b> · ${esc(RL[e.type]||e.type)} <span class="muted small">Ep ${esc(e.ep)} · ${P(e.type)>0?"+":""}${P(e.type)}${e.by?" · logged by "+esc(e.by===L().commissioner?"commissioner":teamName(e.by)):""}</span></span></span>${S.admin||(e.by&&e.by===S.me)?`<button class="sm" data-del="${esc(e.id)}" aria-label="Delete event">Delete</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">Nothing logged yet. The first episodes drop Jan 14.</li>';
  $("rules").innerHTML=RULES.map(([k,l])=>`<tr><td>${l}</td><td class="n">${S.admin?`<input type="number" data-pt="${k}" value="${P(k)}" aria-label="Points for ${l}">`:P(k)}</td></tr>`).join("");
  $("galNote").textContent="All 23 players as announced by Peacock on Nov 17, 2026."+(S.admin?" As commissioner, tap Add photo on a portrait to upload a picture of that player.":"");
  $("gallery").innerHTML=CAST.map(c=>{const st=stats(c.id),o=own[c.id],u=photo(c.id);return`<figure class="por${st.out?" isout":""}" style="margin:0"><div class="inner"><div class="pic">${u?`<img src="${esc(u)}" alt="${esc(c.name)}">`:hoodSvg(o?teamColor(o):"#5a1a24")}${st.tr?'<span class="cloak">Traitor</span>':""}${st.out?`<span class="stamp">${st.out==="murdered"?"Murdered":"Banished"}</span>`:""}</div>
@@ -277,8 +283,7 @@ async function saveLeague(patch){const next={...L(),...patch};try{await db.doc("
 const fail=e=>toast(e?.code==="permission-denied"||e?.code==="invalid_argument"?"You don't have permission to do that here.":e?.code==="quota_exceeded"?"Storage is full for this league.":"Couldn't save. Try again in a moment.");
 
 $("evType").innerHTML=RULES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
-$("evPlayer").innerHTML=CAST.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
-function pickSel(p){if(ownerOf()[p]||L().status!=="draft"){$("evPlayer").value=p;return}S.sel=p;render()}
+function pickSel(p){if(ownerOf()[p]||L().status!=="draft"){if([...$("evPlayer").options].some(o=>o.value===p))$("evPlayer").value=p;return}S.sel=p;render()}
 $("table").addEventListener("click",e=>{const g=e.target.closest(".seat");if(g)pickSel(g.dataset.p)});
 $("table").addEventListener("keydown",e=>{const g=e.target.closest(".seat");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickSel(g.dataset.p)}});
 $("avail").addEventListener("click",e=>{const b=e.target.closest(".pl");if(b){S.sel=b.dataset.p;render()}});
@@ -287,14 +292,17 @@ $("joinForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("
 $("setForm").addEventListener("submit",e=>{e.preventDefault();const r=Math.max(1,Math.min(23,parseInt($("setRoster").value)||3));saveLeague({name:$("setName").value.trim().slice(0,60)||"The Traitors Draft League",rosterSize:r}).then(()=>toast("Saved."))});
 $("startBtn").addEventListener("click",()=>{const ids=S.teams.map(t=>t.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}saveLeague({status:"draft",order:ids})});
 $("pickBtn").addEventListener("click",async()=>{const d=draft(),p=S.sel;if(!p||!d.clock||ownerOf()[p])return;$("pickBtn").disabled=true;
- const ref=db.doc("picks/p"+pad(d.n));try{const s=await ref.get();if(s.exists){toast("Someone just picked. Board refreshed.");return}await ref.set({n:d.n,by:d.clock,player:p,at:Date.now()});S.sel=null;toast(`${BY[p].name} takes a seat.`)}catch(e){fail(e)}finally{render()}});
+ const ref=db.doc("picks/"+p);try{const s=await ref.get();if(s.exists||S.picks.length!==d.n){toast("Someone just picked. Board refreshed.");return}await ref.set({n:d.n,by:d.clock,player:p,at:Date.now()});S.sel=null;toast(`${BY[p].name} takes a seat.`)}catch(e){fail(e)}finally{render()}});
 $("undoBtn").addEventListener("click",async()=>{const last=S.picks[S.picks.length-1];if(last)try{await db.doc("picks/"+last.id).delete()}catch(e){fail(e)}});
 let armed=0;$("resetBtn").addEventListener("click",async e=>{const b=e.currentTarget;if(Date.now()-armed>4000){armed=Date.now();b.textContent="Click again to erase all picks";setTimeout(()=>b.textContent="Reset draft",4000);return}armed=0;b.textContent="Reset draft";
  try{for(const p of [...S.picks])await db.doc("picks/"+p.id).delete();await saveLeague({status:"setup",order:[]});toast("Draft reset.")}catch(err){fail(err)}});
 $("teamList").addEventListener("click",async e=>{const b=e.target.closest("[data-kick]");if(b)try{await db.doc("teams/"+b.dataset.kick).delete()}catch(err){fail(err)}});
-$("evForm").addEventListener("submit",async e=>{e.preventDefault();try{await db.collection("events").add({player:$("evPlayer").value,type:$("evType").value,ep:parseInt($("evEp").value)||1,at:Date.now()});toast("Logged. Standings updated.")}catch(err){fail(err)}});
+$("evForm").addEventListener("submit",async e=>{e.preventDefault();const pl=$("evPlayer").value,ty=$("evType").value,ep=parseInt($("evEp").value)||1;if(!pl)return;
+ if(S.events.some(x=>x.player===pl&&x.type===ty&&x.ep===ep)){toast(`Already logged for episode ${ep}.`);return}
+ try{await db.collection("events").add({player:pl,type:ty,ep,by:S.me,at:Date.now()});toast("Logged. Standings updated.")}catch(err){fail(err)}});
 $("survBtn").addEventListener("click",async e=>{const ep=parseInt($("evEp").value)||1,b=e.currentTarget;b.disabled=true;let n=0;
- try{for(const c of CAST){const st=stats(c.id);if(st.out||S.events.some(x=>x.player===c.id&&x.type==="survive"&&x.ep===ep))continue;await db.collection("events").add({player:c.id,type:"survive",ep,at:Date.now()});n++}toast(`${n} players survived episode ${ep}.`)}catch(err){fail(err)}finally{b.disabled=false}});
+ const mine=new Set(S.picks.filter(x=>x.by===S.me).map(x=>x.player));
+ try{for(const c of CAST){if(!S.admin&&!mine.has(c.id))continue;const st=stats(c.id);if(st.out||S.events.some(x=>x.player===c.id&&x.type==="survive"&&x.ep===ep))continue;await db.collection("events").add({player:c.id,type:"survive",ep,by:S.me,at:Date.now()});n++}toast(`${n} players survived episode ${ep}.`)}catch(err){fail(err)}finally{b.disabled=false}});
 $("evList").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(b)try{await db.doc("events/"+b.dataset.del).delete()}catch(err){fail(err)}});
 $("rules").addEventListener("change",e=>{const i=e.target.closest("[data-pt]");if(!i)return;const v=parseInt(i.value);if(isNaN(v))return;saveLeague({points:{...(L().points||{}),[i.dataset.pt]:v}})});
 $("gallery").addEventListener("click",async e=>{const up=e.target.closest("[data-up]"),rm=e.target.closest("[data-rm]");

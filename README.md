@@ -4,7 +4,7 @@ A fantasy draft league website for **The Traitors US, Season 5** (Peacock, premi
 
 - **Google sign-in**: friends sign in, name their team and join.
 - **Round table snake draft**: the commissioner shuffles the order, and each team picks on its turn, live for everyone.
-- **Live standings**: after each episode the commissioner logs what happened (shields, murders, banishments, Traitor reveals). Everyone's points update instantly.
+- **Live standings**: after each episode, each player logs what happened to their own picks (shields, murders, banishments, Traitor reveals). The commissioner can log for anyone and delete mistakes. Every entry shows who logged it, and everyone's points update instantly.
 - **Editable scoring** and a **portrait gallery**: the commissioner can upload a photo for each player. Without one, the player shows as a hooded cloak.
 
 It's a static site (`index.html`) hosted on GitHub Pages, with Firebase (free Spark plan) for sign-in and the shared database.
@@ -34,7 +34,7 @@ It's a static site (`index.html`) hosted on GitHub Pages, with Firebase (free Sp
 1. Send friends the link. They sign in with Google and name their team.
 2. As commissioner, set the league name and players per team, then press **Start the draft**.
 3. Teams pick on their turn. You can pick for an absent team, undo the last pick or reset the draft.
-4. After each episode, log events in the **Scoring log**. **Everyone still in survived this episode** gives the survival points in one click.
+4. After each episode, everyone logs events for their own picks in the **Scoring log**. **My players still in survived this episode** gives survival points in one click (the commissioner's version covers everyone).
 
 ## Troubleshooting sign-in
 
@@ -70,8 +70,8 @@ The sign-in message ends with a Firebase error code in brackets.
 |---|---|---|
 | `league/main` | name, roster size, status, draft order, point overrides, commissioner uid | commissioner |
 | `teams/{uid}` | team name, owner's display name | that player |
-| `picks/pNNN` | pick number, team, player | that team during the draft, or the commissioner |
-| `events/{id}` | player, event type, episode | commissioner |
+| `picks/{playerId}` | pick number, team, player | that team during the draft, or the commissioner |
+| `events/{id}` | player, event type, episode, who logged it | the team that drafted that player, or the commissioner |
 | `photos/{playerId}` | resized JPEG as a data URL | commissioner |
 
 Cast list from Peacock's Season 5 announcement (Nov 17, 2026). Not affiliated with Peacock or NBCUniversal.
