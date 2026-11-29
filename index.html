@@ -302,7 +302,13 @@ $("file").addEventListener("change",async()=>{const f=$("file").files[0],pid=upF
  toast("Uploading…");try{const src=await shrink(f);await db.doc("photos/"+pid).set({src,at:Date.now()});toast(`Portrait hung for ${BY[pid].name}.`)}catch(err){fail(err)}});
 
 async function shrink(f){const img=await createImageBitmap(f),k=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
-$("authBox").addEventListener("click",e=>{if(e.target.id==="inBtn")auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err=>toast(err?.code==="auth/unauthorized-domain"?"Add this site's domain to Firebase Auth's authorized domains (see README).":"Sign-in didn't finish. Try again."));if(e.target.id==="outBtn")auth.signOut()});
+const AUTH_MSG={"auth/unauthorized-domain":"Firebase hasn't authorized this site yet: add naomi-meininger.github.io under Authentication → Settings → Authorized domains.","auth/operation-not-allowed":"Google sign-in is turned off: enable it under Authentication → Sign-in method → Google.","auth/configuration-not-found":"Authentication isn't set up: open Authentication in Firebase, click Get started, then enable Google.","auth/invalid-api-key":"The apiKey in firebase-config.js doesn't match your Firebase project.","auth/api-key-not-valid.-please-pass-a-valid-api-key.":"The apiKey in firebase-config.js doesn't match your Firebase project.","auth/network-request-failed":"Network error reaching Google. Check your connection or ad blocker and try again.","auth/internal-error":"Google returned an internal error. Try again, or try another browser."};
+const authErr=err=>{const c=err?.code||"unknown";console.error("Sign-in error",c,err?.message);toast((AUTH_MSG[c]||"Sign-in didn't finish.")+" ("+c+")")};
+async function signIn(){const pr=new firebase.auth.GoogleAuthProvider();pr.setCustomParameters({prompt:"select_account"});
+ try{await auth.signInWithPopup(pr)}catch(err){const c=err?.code;
+  if(c==="auth/popup-blocked"||c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"||c==="auth/operation-not-supported-in-this-environment"){toast("Popup didn't work, switching to a full-page sign-in…");try{await auth.signInWithRedirect(pr)}catch(e2){authErr(e2)}}
+  else authErr(err)}}
+$("authBox").addEventListener("click",e=>{if(e.target.id==="inBtn")signIn();if(e.target.id==="outBtn")auth.signOut()});
 let hArmed=0;$("handBtn").addEventListener("click",async e=>{const b=e.currentTarget,to=$("handSel").value,t=S.teams.find(x=>x.id===to);if(!t)return;
  if(Date.now()-hArmed>4000){hArmed=Date.now();b.textContent="Click again to confirm";setTimeout(()=>b.textContent="Hand over",4000);return}hArmed=0;b.textContent="Hand over";
  try{await db.doc("league/main").set({...L(),commissioner:to});toast(`${t.owner||t.name} is now the commissioner.`)}catch(err){fail(err)}});
@@ -314,6 +320,7 @@ render();
  if(!window.firebase||!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){S.noConfig=true;S.loaded=true;render();return}
  firebase.initializeApp(cfg);db=firebase.firestore();auth=firebase.auth();
  auth.onAuthStateChanged(u=>{S.user=u;S.me=u?u.uid:null;render()});
+ auth.getRedirectResult().catch(authErr);
  const timer=setTimeout(()=>{$("status").hidden=false;$("status").textContent="Can't reach the castle yet. Data may be out of date."},10000);
  const ok=()=>{clearTimeout(timer);S.loaded=true};
  const err=()=>{clearTimeout(timer);S.loaded=true;render()};
