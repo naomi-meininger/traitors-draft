@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traitors Draft League</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: candlelit, conspiratorial, a little camp — a night in the Highland castle.
+   IDEA: the round table and the castle's portrait gallery; each player is a seat and a framed portrait.
+   PICTURE: a big SVG round table, 23 seats with portraits (or hooded cloaks), ringed in team colours, crimson for Traitors.
+   COLOUR and TYPE: night-only: black-forest tartan, bone ink, cloak crimson, candle glow; Cinzel Decorative + Cinzel + Source Sans 3.
+   LAYOUT: title over candle glow; table left, draft panel right (stacks under 900px); standings, log, rules, gallery. */
+:root{color-scheme:dark;--bg:#07130e;--bg2:#0e2219;--card:#11271d;--ink:#efe6d6;--mute:#a7b3a8;--line:#2a4436;--crim:#c1152f;--crim2:#7d0c1e;--glow:#f2b55a;--wood:#3a2616;--wood2:#5c3d22}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip;background:
+ repeating-linear-gradient(90deg,rgba(193,21,47,.07) 0 2px,transparent 2px 52px),
+ repeating-linear-gradient(0deg,rgba(193,21,47,.07) 0 2px,transparent 2px 52px),
+ repeating-linear-gradient(90deg,rgba(255,255,255,.022) 0 16px,transparent 16px 52px),
+ repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 16px,transparent 16px 52px),var(--bg)}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Cinzel,Georgia,serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-family:"Cinzel Decorative",Cinzel,serif;font-size:clamp(34px,5.4vw,56px);font-weight:900;letter-spacing:.01em;text-shadow:0 0 30px rgba(242,181,90,.35)}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:16px}
+h3{font-size:20px;margin-bottom:6px}
+.top{position:relative;padding-bottom:16px;overflow:hidden}
+.top::before{content:"";position:absolute;inset:-40% 20% auto;height:420px;background:radial-gradient(closest-side,rgba(242,181,90,.22),transparent);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.top::before{animation:flick 3.2s ease-in-out infinite alternate}@keyframes flick{0%{opacity:.75}40%{opacity:1}55%{opacity:.82}100%{opacity:.95}}}
+.top .wrap{position:relative;display:flex;gap:20px;align-items:center}
+.top svg{width:64px;height:64px;flex:none}
+.sub{color:var(--mute);margin:8px 0 0;font-size:17px}
+.board .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:900px){.board .wrap{grid-template-columns:minmax(0,1fr)}}
+#table{width:100%;height:auto;display:block;max-width:660px;margin:0 auto;filter:drop-shadow(0 20px 40px rgba(0,0,0,.5))}
+#table .seat{cursor:pointer}
+#table .seat:focus-visible circle.ring{stroke:#fff;stroke-width:6}
+.panel{background:linear-gradient(180deg,#13291f,#0d1f17);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.muted{color:var(--mute)}.small{font-size:14px}
+input,select,button{font:inherit;font-size:16px}
+input,select{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#081710;color:var(--ink);width:100%}
+button{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;font-weight:600}
+button.go{background:linear-gradient(180deg,var(--crim),var(--crim2));border-color:var(--crim);color:#fff}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>label{flex:1 1 150px}
+label{display:block;font-size:14px;font-weight:600}label input,label select{margin-top:4px;font-weight:400}
+.list{list-style:none;margin:12px 0 0;padding:0;max-height:440px;overflow:auto;border-top:1px solid var(--line)}
+.list li{border-bottom:1px solid var(--line)}
+.pl{display:flex;width:100%;align-items:center;gap:12px;text-align:left;background:none;border:0;border-radius:0;padding:8px 6px;font-weight:400}
+.pl[aria-pressed=true]{background:rgba(193,21,47,.16);box-shadow:inset 4px 0 0 var(--crim)}
+.pl span:last-child{margin-left:auto;text-align:right}
+.av{width:40px;height:40px;border-radius:50%;flex:none;object-fit:cover;background:#1b3328;display:block}
+.av.sm{width:28px;height:28px}
+.clock{font-family:Cinzel,serif;font-size:26px;margin:4px 0 12px;color:var(--glow)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:99px;font-size:14px;background:var(--bg2);white-space:nowrap}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.team{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.team header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.team .pts{font-family:Cinzel,serif;font-size:34px;color:var(--glow);white-space:nowrap}
+.team ul{list-style:none;padding:0;margin:10px 0 0}
+.team li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px dashed var(--line)}
+.team li .r{margin-left:auto;white-space:nowrap}
+.out{text-decoration:line-through;color:var(--mute)}
+.tr{color:#ff5a6e;font-weight:700}
+.dark{background:rgba(0,0,0,.28)}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:right}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:18px}
+.por{background:linear-gradient(180deg,#5c3d22,#2c1c0f);padding:8px;border-radius:6px;box-shadow:0 8px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(242,181,90,.35)}
+.por .pic{position:relative;aspect-ratio:4/5;background:radial-gradient(circle at 50% 30%,#21382d,#0b1a13);overflow:hidden;border-radius:3px}
+.por .pic img,.por .pic svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.por.isout .pic img,.por.isout .pic svg{filter:grayscale(1) brightness(.6)}
+.stamp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-12deg);font-family:Cinzel,serif;font-weight:700;font-size:18px;color:#ff4d63;border:3px solid #ff4d63;padding:2px 10px;border-radius:4px;background:rgba(0,0,0,.45);white-space:nowrap}
+.cloak{position:absolute;top:8px;right:8px;background:var(--crim);color:#fff;font-size:13px;font-weight:700;padding:2px 8px;border-radius:99px}
+.por .cap{padding:8px 4px 2px}
+.por .cap b{display:block;font-family:Cinzel,serif;font-size:16px;line-height:1.2}
+.por .cap .muted{font-size:13px}
+.por .meta{display:flex;justify-content:space-between;gap:6px;align-items:center;margin-top:6px;font-size:13px}
+.por .meta .chip{font-size:13px;overflow:hidden;text-overflow:ellipsis}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+.notice{border-left:4px solid var(--crim);padding:10px 14px;background:var(--bg2);border-radius:6px;margin:10px 0;display:block}
+[hidden]{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.top svg{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <symbol id="hood" viewBox="0 0 100 125"><path d="M50 6C27 6 15 28 15 52L8 125H92L85 52C85 28 73 6 50 6Z" fill="currentColor"/><path d="M50 22C37 22 29 36 29 52C29 66 38 76 50 76C62 76 71 66 71 52C71 36 63 22 50 22Z" fill="#050b08"/><path d="M50 6C40 30 40 90 50 125" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none"/></symbol>
+</defs></svg>
+
+<header class="band top"><div class="wrap">
+ <svg viewBox="0 0 100 125" style="color:var(--crim)" aria-hidden="true"><use href="#hood"/></svg>
+ <div><h1 id="lname">The Traitors Draft League</h1>
+ <p class="sub">Season 5 · Peacock · the castle doors open Thursday, Jan 14 at 9pm ET with two episodes, then weekly</p></div>
+</div></header>
+
+<main class="band board"><div class="wrap">
+ <svg id="table" viewBox="0 0 600 600" role="img" aria-label="Round table of the 23 Season 5 players"></svg>
+ <div class="panel">
+  <p id="status" class="muted">Lighting the candles…</p>
+  <div id="joinBox" hidden>
+   <h3>Take your seat at the table</h3>
+   <p class="muted small">Name your team before the commissioner starts the draft.</p>
+   <form id="joinForm" class="row"><label>Team name<input id="teamName" maxlength="40" required placeholder="Shields Up"></label><button class="go">Join league</button></form>
+  </div>
+  <div id="setupBox" hidden>
+   <h3>Commissioner</h3>
+   <form id="setForm" class="row">
+    <label>League name<input id="setName" maxlength="60"></label>
+    <label>Players per team<input id="setRoster" type="number" min="1" max="23"></label>
+    <button>Save</button>
+   </form>
+   <p id="pickMath" class="muted small"></p>
+   <div class="row"><button class="go" id="startBtn">Start the draft</button></div>
+  </div>
+  <div id="draftBox" hidden>
+   <p class="muted small" id="pickNo"></p>
+   <div class="clock" id="clock"></div>
+   <label>Find a player<input id="q" type="search" placeholder="Search names or shows" autocomplete="off"></label>
+   <ul class="list" id="avail"></ul>
+   <div class="row" style="margin-top:12px"><button class="go" id="pickBtn" disabled>Choose a player</button><button id="undoBtn" hidden>Undo last pick</button></div>
+  </div>
+  <div id="doneBox" hidden><h3>The draft is sealed</h3><p class="muted">Every seat is claimed. Now we wait for the murders.</p></div>
+  <h3 style="margin-top:20px">Teams</h3>
+  <ul class="list" id="teamList" style="max-height:none"></ul>
+  <div class="row" style="margin-top:12px"><button id="resetBtn" hidden>Reset draft</button></div>
+ </div>
+</div></main>
+
+<section class="band dark"><div class="wrap">
+ <h2>Standings</h2>
+ <div class="teams" id="standings"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+ <div>
+  <h2>Scoring log</h2>
+  <form id="evForm" class="panel" hidden>
+   <div class="row">
+    <label>Player<select id="evPlayer"></select></label>
+    <label>What happened<select id="evType"></select></label>
+    <label style="flex:0 1 110px">Episode<input id="evEp" type="number" min="1" max="20" value="1"></label>
+   </div>
+   <div class="row" style="margin-top:12px"><button class="go">Log it</button><button type="button" id="survBtn">Everyone still in survived this episode</button></div>
+  </form>
+  <ul class="list" id="evList" style="max-height:520px"></ul>
+ </div>
+ <div>
+  <h2>How points work</h2>
+  <table class="stack"><thead><tr><th>Event</th><th class="n">Points</th></tr></thead><tbody id="rules"></tbody></table>
+  <p class="muted small">Murdered or banished players keep what they earned but stop scoring. Standings update for everyone the moment the commissioner logs an event.</p>
+ </div>
+</div></section>
+
+<section class="band dark"><div class="wrap">
+ <h2>The portrait gallery</h2>
+ <p class="muted small" id="galNote">All 23 players as announced by Peacock on Nov 17, 2026.</p>
+ <div class="gallery" id="gallery"></div>
+</div></section>
+<input type="file" id="file" accept="image/*" hidden>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const CAST=[["bianca","Bianca Del Rio","RuPaul's Drag Race"],["boman","Boman Martinez-Reid","TikTok creator"],["bronwyn","Bronwyn Newport","RHO Salt Lake City"],["casey","Casey Wilson","Actress, ex-SNL"],["chloe","Chloe Kim","Olympic snowboarder"],["cody","Cody Simpson","Singer"],["craig","Craig Conover","Southern Charm"],["cynthia","Cynthia Bailey","RHO Atlanta"],["dominic","Dominic Monaghan","Lord of the Rings, Lost"],["emira","Emira D'Spain","Next Gen NYC"],["gizelle","Gizelle Bryant","RHO Potomac"],["iain","Iain Stirling","Love Island narrator"],["jag","Jag Bains","Big Brother, Amazing Race"],["jana","JaNa Craig","Love Island USA"],["joey","Joey Graziadei","The Bachelor"],["johnny","Johnny Sibilly","Actor, Hacks"],["kristin","Kristin Chenoweth","Wicked, Broadway"],["michele","Michele Fitzgerald","Survivor, The Challenge"],["q","Q Burdette","Survivor"],["rachel","Rachel Robinson","The Challenge"],["rashad","Rashad Jennings","Ex-NFL, DWTS winner"],["taylor","Taylor Hale","Big Brother winner"],["whitney","Whitney Leavitt","Secret Lives of Mormon Wives"]].map(([id,name,show])=>({id,name,show}));
+const BY=Object.fromEntries(CAST.map(c=>[c.id,c]));
+const RULES=[["survive","Survived an episode",2],["shield","Won a shield",5],["mission","Mission standout (added money to the pot)",3],["vote","Voted for a Traitor at the round table",2],["dodge","Survived a round table with votes against them",3],["traitor","Revealed as an original Traitor",10],["recruit","Recruited or blackmailed into a Traitor",8],["murder","Got a murder past the castle (per Traitor)",3],["cumming","Alan Cumming moment (commissioner's bonus)",3],["final","Made the final",10],["win","Won a share of the pot",25],["banished","Banished",0],["murdered","Murdered",0]];
+const RL=Object.fromEntries(RULES.map(r=>[r[0],r[1]]));
+const COLORS=["#f2b55a","#5aa9e6","#b48be6","#ef7b5b","#3cc0a0","#ec79b4","#a6d151","#9fb0c4","#ffd36b","#7fd0e6","#d99566","#7d97ff"];
+const S={league:null,teams:[],picks:[],events:[],photos:{},names:{},me:null,admin:false,write:true,sel:null,q:"",loaded:false};
+let db=null,user=null,assets=null,upFor=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3200)};
+const pad=n=>String(n).padStart(3,"0");
+const L=()=>S.league||{name:"The Traitors Draft League",rosterSize:3,status:"setup",order:[],points:{}};
+const P=k=>{const v=L().points?.[k];const r=RULES.find(r=>r[0]===k);return typeof v==="number"?v:(r?r[2]:0)};
+const teamName=id=>S.teams.find(t=>t.id===id)?.name||"A departed team";
+const teamColor=id=>{const o=L().order.length?L().order:S.teams.map(t=>t.id);const i=o.indexOf(id);return COLORS[(i<0?0:i)%COLORS.length]};
+const initials=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+const photo=pid=>{const a=S.photos[pid];return typeof a==="string"&&/^[\w.~:@+-]+$/.test(a)?"/_blob/"+a:null};
+const hoodSvg=col=>`<svg viewBox="-20 -10 140 145" preserveAspectRatio="xMidYMax meet" style="color:${col}" aria-hidden="true"><use href="#hood"/></svg>`;
+const avatar=(pid,cls="av")=>{const u=photo(pid);return u?`<img class="${cls}" src="${esc(u)}" alt="">`:`<span class="${cls}" style="display:grid;place-items:center;font-weight:700;font-size:13px">${initials(BY[pid].name)}</span>`};
+
+function stats(pid){let pts=0,out=null,tr=false;for(const e of S.events){if(e.player!==pid)continue;pts+=P(e.type);if(e.type==="banished"||e.type==="murdered")out=e.type;if(e.type==="traitor"||e.type==="recruit")tr=true}return{pts,out,tr}}
+function draft(){const lg=L(),T=lg.order.length,total=Math.min(lg.rosterSize*T,CAST.length),n=S.picks.length;let clock=null;if(lg.status==="draft"&&n<total&&T){const r=Math.floor(n/T),i=n%T;clock=lg.order[r%2?T-1-i:i]}return{T,total,n,clock,done:lg.status==="draft"&&n>=total}}
+const ownerOf=()=>Object.fromEntries(S.picks.map(p=>[p.player,p.by]));
+
+function drawTable(){const own=ownerOf(),d=draft(),cx=300,cy=300,R=240;
+ let g=`<defs><radialGradient id="wd" cx="45%" cy="38%"><stop offset="0" stop-color="#6b4728"/><stop offset=".7" stop-color="#3a2616"/><stop offset="1" stop-color="#22160c"/></radialGradient>
+ <radialGradient id="cg"><stop offset="0" stop-color="#ffd590" stop-opacity=".55"/><stop offset="1" stop-color="#ffd590" stop-opacity="0"/></radialGradient>
+ <filter id="gs"><feColorMatrix type="saturate" values="0"/></filter></defs>
+ <ellipse cx="${cx}" cy="${cy+16}" rx="182" ry="176" fill="#000" opacity=".45"/>
+ <circle cx="${cx}" cy="${cy}" r="176" fill="url(#wd)"/>
+ <circle cx="${cx}" cy="${cy}" r="160" fill="none" stroke="#f2b55a" stroke-opacity=".25" stroke-width="2"/>
+ <circle cx="${cx}" cy="${cy}" r="120" fill="url(#cg)"/>
+ ${[0,1,2].map(i=>{const a=-Math.PI/2+i*2.094,x=cx+70*Math.cos(a),y=cy+20+70*Math.sin(a);return`<rect x="${x-5}" y="${y-28}" width="10" height="28" rx="2" fill="#efe2c4"/><ellipse class="fl" cx="${x}" cy="${y-36}" rx="4.5" ry="9" fill="#ffcf6b"/>`}).join("")}`;
+ CAST.forEach((c,i)=>{const a=-Math.PI/2+i*2*Math.PI/CAST.length,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a),o=own[c.id],st=stats(c.id),sel=S.sel===c.id,u=photo(c.id);
+  const ring=st.tr?"var(--crim)":o?teamColor(o):"#3c5a4b";
+  g+=`<g class="seat" data-p="${c.id}" tabindex="0" role="button" aria-label="${esc(c.name)}${o?", drafted by "+esc(teamName(o)):""}${st.out?", "+st.out:""}" ${st.out?'filter="url(#gs)" opacity=".55"':""}>
+  <title>${esc(c.name)} · ${esc(c.show)}${o?" · "+esc(teamName(o)):""}</title>
+  <clipPath id="c${i}"><circle cx="${x}" cy="${y}" r="27"/></clipPath>
+  <circle cx="${x}" cy="${y}" r="27" fill="#0c1c15"/>
+  ${u?`<image href="${esc(u)}" x="${x-27}" y="${y-27}" width="54" height="54" preserveAspectRatio="xMidYMid slice" clip-path="url(#c${i})"/>`:`<g clip-path="url(#c${i})" style="color:${o?teamColor(o):"#2f4a3d"}"><use href="#hood" x="${x-22}" y="${y-20}" width="44" height="55"/></g><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#efe6d6" font-family="Source Sans 3,sans-serif">${initials(c.name)}</text>`}
+  <circle class="ring" cx="${x}" cy="${y}" r="29" fill="none" stroke="${ring}" stroke-width="${o||st.tr?5:2}"/>
+  ${sel?`<circle cx="${x}" cy="${y}" r="36" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/>`:""}
+  ${st.out?`<line x1="${x-21}" y1="${y-21}" x2="${x+21}" y2="${y+21}" stroke="#ff4d63" stroke-width="5" stroke-linecap="round"/>`:""}</g>`});
+ const lg=L();let big="Awaiting the draft",small=`${S.teams.length} team${S.teams.length===1?"":"s"} at the table`;
+ if(lg.status==="draft"&&!d.done){big=teamName(d.clock);small=`on the clock · pick ${d.n+1} of ${d.total}`}
+ else if(d.done){const alive=CAST.filter(c=>!stats(c.id).out).length;big=`${alive} remain`;small=`${CAST.length-alive} murdered or banished`}
+ const b=big.length>24?big.slice(0,23)+"…":big;
+ g+=`<text x="${cx}" y="${cy+78}" text-anchor="middle" font-family="Cinzel,serif" font-size="${b.length>15?22:30}" font-weight="700" fill="#f6ead2">${esc(b)}</text>
+ <text x="${cx}" y="${cy+104}" text-anchor="middle" font-size="16" fill="#f6ead2" opacity=".8" font-family="Source Sans 3,sans-serif">${esc(small)}</text>`;
+ $("table").innerHTML=g}
+
+function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id===S.me),setup=lg.status==="setup";
+ $("lname").textContent=lg.name;document.title=lg.name.slice(0,40);
+ drawTable();
+ $("status").hidden=S.loaded&&!!db;if(!db&&S.loaded)$("status").innerHTML='<span class="notice">Open this page signed in on claude.ai to join the league. You can still browse the cast and rules.</span>';
+ $("joinBox").hidden=!(db&&S.loaded&&setup&&!mine&&S.write&&S.me);
+ $("setupBox").hidden=!(S.admin&&setup);
+ if(S.admin&&setup){const T=S.teams.length,r=lg.rosterSize;$("pickMath").textContent=`${T} team${T===1?"":"s"} × ${r} = ${Math.min(T*r,23)} picks from 23 players${T*r>23?" (the last round runs short)":""}. Snake order is shuffled when you start.`;$("startBtn").disabled=T<1}
+ $("draftBox").hidden=!(lg.status==="draft"&&!d.done);$("doneBox").hidden=!d.done;
+ if(lg.status==="draft"&&!d.done){$("pickNo").textContent=`Round ${Math.floor(d.n/d.T)+1} · pick ${d.n+1} of ${d.total}`;
+  $("clock").textContent=d.clock===S.me?"You're on the clock":`${teamName(d.clock)} is picking`;
+  const q=S.q.toLowerCase(),av=CAST.filter(c=>!own[c.id]&&(!q||(c.name+" "+c.show).toLowerCase().includes(q)));
+  if(S.sel&&own[S.sel])S.sel=null;
+  $("avail").innerHTML=av.map(c=>`<li><button class="pl" data-p="${c.id}" aria-pressed="${S.sel===c.id}">${avatar(c.id)}<b>${esc(c.name)}</b><span class="muted small">${esc(c.show)}</span></button></li>`).join("")||'<li class="muted" style="padding:10px 6px">No one matches.</li>';
+  const can=d.clock===S.me||S.admin;$("pickBtn").disabled=!(can&&S.sel);
+  $("pickBtn").textContent=!can?"Waiting for your turn":S.sel?`Draft ${BY[S.sel].name}${d.clock!==S.me?" for "+teamName(d.clock):""}`:"Choose a player";
+  $("undoBtn").hidden=!(S.admin&&S.picks.length)}
+ $("resetBtn").hidden=!(S.admin&&!setup);
+ const order=lg.order.length?lg.order:S.teams.map(t=>t.id);
+ const ids=[...new Set([...order,...S.teams.map(t=>t.id)])].filter(id=>S.teams.some(t=>t.id===id));
+ $("teamList").innerHTML=ids.map((id,i)=>`<li style="display:flex;justify-content:space-between;gap:8px;padding:8px 4px;align-items:center"><span class="chip"><span class="dot" style="background:${teamColor(id)}"></span>${lg.order.length?(i+1)+". ":""}${esc(teamName(id))}</span><span class="muted small">${esc(S.names[id]||"")}${id===S.me?" (you)":""}</span>${S.admin&&setup?`<button class="sm" data-kick="${esc(id)}">Remove</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">No one has joined yet.</li>';
+ const rows=ids.map(id=>{const ps=S.picks.filter(p=>p.by===id).map(p=>({...BY[p.player],...stats(p.player)}));return{id,ps,tot:ps.reduce((a,b)=>a+b.pts,0),alive:ps.filter(p=>!p.out).length}}).sort((a,b)=>b.tot-a.tot||b.alive-a.alive);
+ $("standings").innerHTML=S.picks.length?rows.map((r,i)=>`<article class="team"><header><span class="chip"><span class="dot" style="background:${teamColor(r.id)}"></span>${i+1}. ${esc(teamName(r.id))}</span><span class="pts">${r.tot}</span></header><p class="muted small" style="margin:4px 0 0">${r.alive} of ${r.ps.length} still in the castle</p><ul>${r.ps.map(p=>`<li>${avatar(p.id,"av sm")}<span class="${p.out?"out":""}">${esc(p.name)}${p.tr?' <span class="tr">Traitor</span>':""}</span><span class="r small muted">${p.out?esc(RL[p.out])+" · ":""}${p.pts} pts</span></li>`).join("")}</ul></article>`).join(""):'<p class="muted">Standings appear once picks are made.</p>';
+ $("evForm").hidden=!S.admin;
+ $("evList").innerHTML=S.events.map(e=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 4px;align-items:center"><span style="display:flex;gap:10px;align-items:center">${BY[e.player]?avatar(e.player,"av sm"):""}<span><b>${esc(BY[e.player]?.name||"Unknown")}</b> · ${esc(RL[e.type]||e.type)} <span class="muted small">Ep ${esc(e.ep)} · ${P(e.type)>0?"+":""}${P(e.type)}</span></span></span>${S.admin?`<button class="sm" data-del="${esc(e.id)}" aria-label="Delete event">Delete</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">Nothing logged yet. The first episodes drop Jan 14.</li>';
+ $("rules").innerHTML=RULES.map(([k,l])=>`<tr><td>${l}</td><td class="n">${S.admin?`<input type="number" data-pt="${k}" value="${P(k)}" aria-label="Points for ${l}">`:P(k)}</td></tr>`).join("");
+ $("galNote").textContent="All 23 players as announced by Peacock on Nov 17, 2026."+(assets?" As commissioner, tap Add photo on a portrait to upload a picture of that player.":"");
+ $("gallery").innerHTML=CAST.map(c=>{const st=stats(c.id),o=own[c.id],u=photo(c.id);return`<figure class="por${st.out?" isout":""}" style="margin:0"><div class="pic">${u?`<img src="${esc(u)}" alt="${esc(c.name)}">`:hoodSvg(o?teamColor(o):"#2f4a3d")}${st.tr?'<span class="cloak">Traitor</span>':""}${st.out?`<span class="stamp">${st.out==="murdered"?"Murdered":"Banished"}</span>`:""}</div>
+  <figcaption class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.show)}</span><div class="meta">${o?`<span class="chip"><span class="dot" style="background:${teamColor(o)}"></span>${esc(teamName(o))}</span>`:'<span class="muted">Undrafted</span>'}<b style="font-family:inherit;color:var(--glow)">${st.pts} pts</b></div>
+  ${assets?`<div class="row" style="margin-top:8px"><button class="sm" data-up="${c.id}">${u?"Change photo":"Add photo"}</button>${u?`<button class="sm" data-rm="${c.id}">Remove</button>`:""}</div>`:""}</figcaption></figure>`}).join("");
+ resolveNames(ids)}
+
+async function resolveNames(ids){if(!user)return;const miss=ids.filter(id=>!(id in S.names));if(!miss.length)return;miss.forEach(id=>S.names[id]="");try{const ps=await user.profiles(miss);let ch=false;for(const id of miss){const n=ps?.[id]?.name||"";if(n){S.names[id]=n;ch=true}}if(ch)render()}catch(e){}}
+async function saveLeague(patch){const next={...L(),...patch};try{await db.doc("league/main").set(next)}catch(e){toast("Only the commissioner can change league settings.")}}
+const fail=e=>toast(e?.code==="invalid_argument"?"You don't have permission to do that here.":e?.code==="quota_exceeded"?"Storage is full for this league.":"Couldn't save. Try again in a moment.");
+
+$("evType").innerHTML=RULES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
+$("evPlayer").innerHTML=CAST.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
+function pickSel(p){if(ownerOf()[p]||L().status!=="draft"){$("evPlayer").value=p;return}S.sel=p;render()}
+$("table").addEventListener("click",e=>{const g=e.target.closest(".seat");if(g)pickSel(g.dataset.p)});
+$("table").addEventListener("keydown",e=>{const g=e.target.closest(".seat");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickSel(g.dataset.p)}});
+$("avail").addEventListener("click",e=>{const b=e.target.closest(".pl");if(b){S.sel=b.dataset.p;render()}});
+$("q").addEventListener("input",e=>{S.q=e.target.value;render()});
+$("joinForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("teamName").value.trim();if(!n)return;try{await db.doc("teams/"+S.me).set({name:n.slice(0,40),at:Date.now()});toast("You're in. Trust no one.")}catch(err){fail(err)}});
+$("setForm").addEventListener("submit",e=>{e.preventDefault();const r=Math.max(1,Math.min(23,parseInt($("setRoster").value)||3));saveLeague({name:$("setName").value.trim().slice(0,60)||"The Traitors Draft League",rosterSize:r}).then(()=>toast("Saved."))});
+$("startBtn").addEventListener("click",()=>{const ids=S.teams.map(t=>t.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}saveLeague({status:"draft",order:ids})});
+$("pickBtn").addEventListener("click",async()=>{const d=draft(),p=S.sel;if(!p||!d.clock||ownerOf()[p])return;$("pickBtn").disabled=true;
+ const ref=db.doc("picks/p"+pad(d.n));try{const s=await ref.get();if(s.exists){toast("Someone just picked. Board refreshed.");return}await ref.set({n:d.n,by:d.clock,player:p,at:Date.now()});S.sel=null;toast(`${BY[p].name} takes a seat.`)}catch(e){fail(e)}finally{render()}});
+$("undoBtn").addEventListener("click",async()=>{const last=S.picks[S.picks.length-1];if(last)try{await db.doc("picks/"+last.id).delete()}catch(e){fail(e)}});
+let armed=0;$("resetBtn").addEventListener("click",async e=>{const b=e.currentTarget;if(Date.now()-armed>4000){armed=Date.now();b.textContent="Click again to erase all picks";setTimeout(()=>b.textContent="Reset draft",4000);return}armed=0;b.textContent="Reset draft";
+ try{for(const p of [...S.picks])await db.doc("picks/"+p.id).delete();await saveLeague({status:"setup",order:[]});toast("Draft reset.")}catch(err){fail(err)}});
+$("teamList").addEventListener("click",async e=>{const b=e.target.closest("[data-kick]");if(b)try{await db.doc("teams/"+b.dataset.kick).delete()}catch(err){fail(err)}});
+$("evForm").addEventListener("submit",async e=>{e.preventDefault();try{await db.collection("events").add({player:$("evPlayer").value,type:$("evType").value,ep:parseInt($("evEp").value)||1,at:Date.now()});toast("Logged. Standings updated.")}catch(err){fail(err)}});
+$("survBtn").addEventListener("click",async e=>{const ep=parseInt($("evEp").value)||1,b=e.currentTarget;b.disabled=true;let n=0;
+ try{for(const c of CAST){const st=stats(c.id);if(st.out||S.events.some(x=>x.player===c.id&&x.type==="survive"&&x.ep===ep))continue;await db.collection("events").add({player:c.id,type:"survive",ep,at:Date.now()});n++}toast(`${n} players survived episode ${ep}.`)}catch(err){fail(err)}finally{b.disabled=false}});
+$("evList").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(b)try{await db.doc("events/"+b.dataset.del).delete()}catch(err){fail(err)}});
+$("rules").addEventListener("change",e=>{const i=e.target.closest("[data-pt]");if(!i)return;const v=parseInt(i.value);if(isNaN(v))return;saveLeague({points:{...(L().points||{}),[i.dataset.pt]:v}})});
+$("gallery").addEventListener("click",async e=>{const up=e.target.closest("[data-up]"),rm=e.target.closest("[data-rm]");
+ if(up){upFor=up.dataset.up;$("file").value="";$("file").click()}
+ if(rm){const m={...S.photos};delete m[rm.dataset.rm];try{await db.doc("photos/main").set(m)}catch(err){fail(err)}}});
+$("file").addEventListener("change",async()=>{const f=$("file").files[0],pid=upFor;if(!f||!pid||!assets)return;if(!f.type.startsWith("image/")){toast("Pick an image file.");return}
+ toast("Uploading…");try{const a=await assets.upload(f);await db.doc("photos/main").set({...S.photos,[pid]:a.id});toast(`Portrait hung for ${BY[pid].name}.`)}catch(err){fail(err)}});
+
+render();
+(async()=>{
+ [db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
+ if(user){try{S.me=await user.id();S.admin=!!(await user.canEdit());const w=await user.can("data.write");S.write=w!==false}catch(e){}}
+ if(!S.admin)assets=null;
+ if(!db){S.loaded=true;render();return}
+ const timer=setTimeout(()=>{$("status").hidden=false;$("status").textContent="Can't reach the castle yet. Data may be out of date."},10000);
+ const ok=()=>{clearTimeout(timer);S.loaded=true};
+ const err=()=>{clearTimeout(timer);S.loaded=true;render()};
+ db.doc("league/main").onSnapshot(s=>{S.league=s.exists?s.data():null;const lg=L();$("setName").value=lg.name;$("setRoster").value=lg.rosterSize;if(!s.metadata.fromCache)ok();render()},err);
+ db.doc("photos/main").onSnapshot(s=>{S.photos=s.exists?s.data():{};render()},()=>{});
+ db.collection("teams").onSnapshot(s=>{S.teams=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+ db.collection("picks").onSnapshot(s=>{S.picks=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>BY[p.player]).sort((a,b)=>a.n-b.n);render()},err);
+ db.collection("events").orderBy("at","desc").onSnapshot(s=>{S.events=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
+})();
+}
+</script>
+</body>
+</html>
