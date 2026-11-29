@@ -89,7 +89,11 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
 .notice{border-left:4px solid var(--crim);padding:10px 14px;background:var(--bg2);border-radius:6px;margin:10px 0;display:block}
 [hidden]{display:none!important}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.top svg{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+</head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
  <symbol id="hood" viewBox="0 0 100 125"><path d="M50 6C27 6 15 28 15 52L8 125H92L85 52C85 28 73 6 50 6Z" fill="currentColor"/><path d="M50 22C37 22 29 36 29 52C29 66 38 76 50 76C62 76 71 66 71 52C71 36 63 22 50 22Z" fill="#050b08"/><path d="M50 6C40 30 40 90 50 125" stroke="#000" stroke-opacity=".25" stroke-width="3" fill="none"/></symbol>
 </defs></svg>
@@ -104,6 +108,12 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
  <svg id="table" viewBox="0 0 600 600" role="img" aria-label="Round table of the 23 Season 5 players"></svg>
  <div class="panel">
   <p id="status" class="muted">Lighting the candles…</p>
+  <div id="authBox" class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px" hidden></div>
+  <div id="createBox" hidden>
+   <h3>No league here yet</h3>
+   <p class="muted small">Create it and you become the commissioner: you start the draft and log what happens each episode.</p>
+   <button class="go" id="createBtn">Create the league</button>
+  </div>
   <div id="joinBox" hidden>
    <h3>Take your seat at the table</h3>
    <p class="muted small">Name your team before the commissioner starts the draft.</p>
@@ -175,7 +185,7 @@ const RULES=[["survive","Survived an episode",2],["shield","Won a shield",5],["m
 const RL=Object.fromEntries(RULES.map(r=>[r[0],r[1]]));
 const COLORS=["#f2b55a","#5aa9e6","#b48be6","#ef7b5b","#3cc0a0","#ec79b4","#a6d151","#9fb0c4","#ffd36b","#7fd0e6","#d99566","#7d97ff"];
 const S={league:null,teams:[],picks:[],events:[],photos:{},names:{},me:null,admin:false,write:true,sel:null,q:"",loaded:false};
-let db=null,user=null,assets=null,upFor=null;
+let db=null,auth=null,upFor=null;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("on"),3200)};
@@ -185,7 +195,7 @@ const P=k=>{const v=L().points?.[k];const r=RULES.find(r=>r[0]===k);return typeo
 const teamName=id=>S.teams.find(t=>t.id===id)?.name||"A departed team";
 const teamColor=id=>{const o=L().order.length?L().order:S.teams.map(t=>t.id);const i=o.indexOf(id);return COLORS[(i<0?0:i)%COLORS.length]};
 const initials=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase();
-const photo=pid=>{const a=S.photos[pid];return typeof a==="string"&&/^[\w.~:@+-]+$/.test(a)?"/_blob/"+a:null};
+const photo=pid=>{const a=S.photos[pid];return typeof a==="string"&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a)?a:null};
 const hoodSvg=col=>`<svg viewBox="-20 -10 140 145" preserveAspectRatio="xMidYMax meet" style="color:${col}" aria-hidden="true"><use href="#hood"/></svg>`;
 const avatar=(pid,cls="av")=>{const u=photo(pid);return u?`<img class="${cls}" src="${esc(u)}" alt="">`:`<span class="${cls}" style="display:grid;place-items:center;font-weight:700;font-size:13px">${initials(BY[pid].name)}</span>`};
 
@@ -223,8 +233,11 @@ function drawTable(){const own=ownerOf(),d=draft(),cx=300,cy=300,R=240;
 function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id===S.me),setup=lg.status==="setup";
  $("lname").textContent=lg.name;document.title=lg.name.slice(0,40);
  drawTable();
- $("status").hidden=S.loaded&&!!db;if(!db&&S.loaded)$("status").innerHTML='<span class="notice">Open this page signed in on claude.ai to join the league. You can still browse the cast and rules.</span>';
- $("joinBox").hidden=!(db&&S.loaded&&setup&&!mine&&S.write&&S.me);
+ S.admin=!!(S.me&&S.league&&S.league.commissioner===S.me);
+ $("status").hidden=S.loaded&&!S.noConfig;if(S.noConfig)$("status").innerHTML='<span class="notice">This site isn\'t connected to Firebase yet. Follow the setup steps in the README, then reload. You can still browse the cast and rules.</span>';
+ const ab=$("authBox");ab.hidden=!auth;if(auth){const want=S.me?"in:"+S.me:"out";if(ab.dataset.s!==want){ab.dataset.s=want;ab.innerHTML=S.me?`<span class="muted small">Signed in as <b></b></span><button class="sm" id="outBtn">Sign out</button>`:`<span class="muted small">Sign in to join, draft and track your team.</span><button class="go" id="inBtn">Sign in with Google</button>`;if(S.me)ab.querySelector("b").textContent=S.user.displayName||S.user.email||"you"}}
+ $("createBox").hidden=!(S.loaded&&db&&S.me&&!S.league);
+ $("joinBox").hidden=!(db&&S.loaded&&S.league&&setup&&!mine&&S.me);
  $("setupBox").hidden=!(S.admin&&setup);
  if(S.admin&&setup){const T=S.teams.length,r=lg.rosterSize;$("pickMath").textContent=`${T} team${T===1?"":"s"} × ${r} = ${Math.min(T*r,23)} picks from 23 players${T*r>23?" (the last round runs short)":""}. Snake order is shuffled when you start.`;$("startBtn").disabled=T<1}
  $("draftBox").hidden=!(lg.status==="draft"&&!d.done);$("doneBox").hidden=!d.done;
@@ -239,22 +252,21 @@ function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id
  $("resetBtn").hidden=!(S.admin&&!setup);
  const order=lg.order.length?lg.order:S.teams.map(t=>t.id);
  const ids=[...new Set([...order,...S.teams.map(t=>t.id)])].filter(id=>S.teams.some(t=>t.id===id));
- $("teamList").innerHTML=ids.map((id,i)=>`<li style="display:flex;justify-content:space-between;gap:8px;padding:8px 4px;align-items:center"><span class="chip"><span class="dot" style="background:${teamColor(id)}"></span>${lg.order.length?(i+1)+". ":""}${esc(teamName(id))}</span><span class="muted small">${esc(S.names[id]||"")}${id===S.me?" (you)":""}</span>${S.admin&&setup?`<button class="sm" data-kick="${esc(id)}">Remove</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">No one has joined yet.</li>';
+ $("teamList").innerHTML=ids.map((id,i)=>`<li style="display:flex;justify-content:space-between;gap:8px;padding:8px 4px;align-items:center"><span class="chip"><span class="dot" style="background:${teamColor(id)}"></span>${lg.order.length?(i+1)+". ":""}${esc(teamName(id))}</span><span class="muted small">${esc(S.teams.find(t=>t.id===id)?.owner||"")}${id===S.me?" (you)":""}</span>${S.admin&&setup?`<button class="sm" data-kick="${esc(id)}">Remove</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">No one has joined yet.</li>';
  const rows=ids.map(id=>{const ps=S.picks.filter(p=>p.by===id).map(p=>({...BY[p.player],...stats(p.player)}));return{id,ps,tot:ps.reduce((a,b)=>a+b.pts,0),alive:ps.filter(p=>!p.out).length}}).sort((a,b)=>b.tot-a.tot||b.alive-a.alive);
  $("standings").innerHTML=S.picks.length?rows.map((r,i)=>`<article class="team"><header><span class="chip"><span class="dot" style="background:${teamColor(r.id)}"></span>${i+1}. ${esc(teamName(r.id))}</span><span class="pts">${r.tot}</span></header><p class="muted small" style="margin:4px 0 0">${r.alive} of ${r.ps.length} still in the castle</p><ul>${r.ps.map(p=>`<li>${avatar(p.id,"av sm")}<span class="${p.out?"out":""}">${esc(p.name)}${p.tr?' <span class="tr">Traitor</span>':""}</span><span class="r small muted">${p.out?esc(RL[p.out])+" · ":""}${p.pts} pts</span></li>`).join("")}</ul></article>`).join(""):'<p class="muted">Standings appear once picks are made.</p>';
  $("evForm").hidden=!S.admin;
  $("evList").innerHTML=S.events.map(e=>`<li style="display:flex;justify-content:space-between;gap:10px;padding:8px 4px;align-items:center"><span style="display:flex;gap:10px;align-items:center">${BY[e.player]?avatar(e.player,"av sm"):""}<span><b>${esc(BY[e.player]?.name||"Unknown")}</b> · ${esc(RL[e.type]||e.type)} <span class="muted small">Ep ${esc(e.ep)} · ${P(e.type)>0?"+":""}${P(e.type)}</span></span></span>${S.admin?`<button class="sm" data-del="${esc(e.id)}" aria-label="Delete event">Delete</button>`:""}</li>`).join("")||'<li class="muted" style="padding:10px 4px">Nothing logged yet. The first episodes drop Jan 14.</li>';
  $("rules").innerHTML=RULES.map(([k,l])=>`<tr><td>${l}</td><td class="n">${S.admin?`<input type="number" data-pt="${k}" value="${P(k)}" aria-label="Points for ${l}">`:P(k)}</td></tr>`).join("");
- $("galNote").textContent="All 23 players as announced by Peacock on Nov 17, 2026."+(assets?" As commissioner, tap Add photo on a portrait to upload a picture of that player.":"");
+ $("galNote").textContent="All 23 players as announced by Peacock on Nov 17, 2026."+(S.admin?" As commissioner, tap Add photo on a portrait to upload a picture of that player.":"");
  $("gallery").innerHTML=CAST.map(c=>{const st=stats(c.id),o=own[c.id],u=photo(c.id);return`<figure class="por${st.out?" isout":""}" style="margin:0"><div class="inner"><div class="pic">${u?`<img src="${esc(u)}" alt="${esc(c.name)}">`:hoodSvg(o?teamColor(o):"#5a1a24")}${st.tr?'<span class="cloak">Traitor</span>':""}${st.out?`<span class="stamp">${st.out==="murdered"?"Murdered":"Banished"}</span>`:""}</div>
   <figcaption class="cap"><b>${esc(c.name)}</b><span class="muted">${esc(c.show)}</span><div class="meta">${o?`<span class="chip"><span class="dot" style="background:${teamColor(o)}"></span>${esc(teamName(o))}</span>`:'<span class="muted">Undrafted</span>'}<b style="font-family:inherit;color:var(--glow)">${st.pts} pts</b></div>
   <a class="bio" href="${BIO}">See them on Peacock ↗</a>
-  ${assets?`<div class="row" style="margin-top:8px"><button class="sm" data-up="${c.id}">${u?"Change photo":"Add photo"}</button>${u?`<button class="sm" data-rm="${c.id}">Remove</button>`:""}</div>`:""}</figcaption></div></figure>`}).join("");
- resolveNames(ids)}
+  ${S.admin?`<div class="row" style="margin-top:8px"><button class="sm" data-up="${c.id}">${u?"Change photo":"Add photo"}</button>${u?`<button class="sm" data-rm="${c.id}">Remove</button>`:""}</div>`:""}</figcaption></div></figure>`}).join("");
+}
 
-async function resolveNames(ids){if(!user)return;const miss=ids.filter(id=>!(id in S.names));if(!miss.length)return;miss.forEach(id=>S.names[id]="");try{const ps=await user.profiles(miss);let ch=false;for(const id of miss){const n=ps?.[id]?.name||"";if(n){S.names[id]=n;ch=true}}if(ch)render()}catch(e){}}
 async function saveLeague(patch){const next={...L(),...patch};try{await db.doc("league/main").set(next)}catch(e){toast("Only the commissioner can change league settings.")}}
-const fail=e=>toast(e?.code==="invalid_argument"?"You don't have permission to do that here.":e?.code==="quota_exceeded"?"Storage is full for this league.":"Couldn't save. Try again in a moment.");
+const fail=e=>toast(e?.code==="permission-denied"||e?.code==="invalid_argument"?"You don't have permission to do that here.":e?.code==="quota_exceeded"?"Storage is full for this league.":"Couldn't save. Try again in a moment.");
 
 $("evType").innerHTML=RULES.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");
 $("evPlayer").innerHTML=CAST.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("");
@@ -263,7 +275,7 @@ $("table").addEventListener("click",e=>{const g=e.target.closest(".seat");if(g)p
 $("table").addEventListener("keydown",e=>{const g=e.target.closest(".seat");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pickSel(g.dataset.p)}});
 $("avail").addEventListener("click",e=>{const b=e.target.closest(".pl");if(b){S.sel=b.dataset.p;render()}});
 $("q").addEventListener("input",e=>{S.q=e.target.value;render()});
-$("joinForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("teamName").value.trim();if(!n)return;try{await db.doc("teams/"+S.me).set({name:n.slice(0,40),at:Date.now()});toast("You're in. Trust no one.")}catch(err){fail(err)}});
+$("joinForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("teamName").value.trim();if(!n)return;try{await db.doc("teams/"+S.me).set({name:n.slice(0,40),owner:(S.user.displayName||"").slice(0,60),at:Date.now()});toast("You're in. Trust no one.")}catch(err){fail(err)}});
 $("setForm").addEventListener("submit",e=>{e.preventDefault();const r=Math.max(1,Math.min(23,parseInt($("setRoster").value)||3));saveLeague({name:$("setName").value.trim().slice(0,60)||"The Traitors Draft League",rosterSize:r}).then(()=>toast("Saved."))});
 $("startBtn").addEventListener("click",()=>{const ids=S.teams.map(t=>t.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}saveLeague({status:"draft",order:ids})});
 $("pickBtn").addEventListener("click",async()=>{const d=draft(),p=S.sel;if(!p||!d.clock||ownerOf()[p])return;$("pickBtn").disabled=true;
@@ -279,21 +291,25 @@ $("evList").addEventListener("click",async e=>{const b=e.target.closest("[data-d
 $("rules").addEventListener("change",e=>{const i=e.target.closest("[data-pt]");if(!i)return;const v=parseInt(i.value);if(isNaN(v))return;saveLeague({points:{...(L().points||{}),[i.dataset.pt]:v}})});
 $("gallery").addEventListener("click",async e=>{const up=e.target.closest("[data-up]"),rm=e.target.closest("[data-rm]");
  if(up){upFor=up.dataset.up;$("file").value="";$("file").click()}
- if(rm){const m={...S.photos};delete m[rm.dataset.rm];try{await db.doc("photos/main").set(m)}catch(err){fail(err)}}});
-$("file").addEventListener("change",async()=>{const f=$("file").files[0],pid=upFor;if(!f||!pid||!assets)return;if(!f.type.startsWith("image/")){toast("Pick an image file.");return}
- toast("Uploading…");try{const a=await assets.upload(f);await db.doc("photos/main").set({...S.photos,[pid]:a.id});toast(`Portrait hung for ${BY[pid].name}.`)}catch(err){fail(err)}});
+ if(rm){try{await db.doc("photos/"+rm.dataset.rm).delete()}catch(err){fail(err)}}});
+$("file").addEventListener("change",async()=>{const f=$("file").files[0],pid=upFor;if(!f||!pid||!S.admin)return;if(!f.type.startsWith("image/")){toast("Pick an image file.");return}
+ toast("Uploading…");try{const src=await shrink(f);await db.doc("photos/"+pid).set({src,at:Date.now()});toast(`Portrait hung for ${BY[pid].name}.`)}catch(err){fail(err)}});
+
+async function shrink(f){const img=await createImageBitmap(f),k=Math.min(1,360/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82)}
+$("authBox").addEventListener("click",e=>{if(e.target.id==="inBtn")auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(err=>toast(err?.code==="auth/unauthorized-domain"?"Add this site's domain to Firebase Auth's authorized domains (see README).":"Sign-in didn't finish. Try again."));if(e.target.id==="outBtn")auth.signOut()});
+$("createBtn").addEventListener("click",async()=>{try{await db.doc("league/main").set({...L(),commissioner:S.me});toast("League created. You're the commissioner.")}catch(err){fail(err)}});
 
 render();
 (async()=>{
- [db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
- if(user){try{S.me=await user.id();S.admin=!!(await user.canEdit());const w=await user.can("data.write");S.write=w!==false}catch(e){}}
- if(!S.admin)assets=null;
- if(!db){S.loaded=true;render();return}
+ const cfg=window.FB_CONFIG;
+ if(!window.firebase||!cfg||!cfg.apiKey||/PASTE/.test(cfg.apiKey)){S.noConfig=true;S.loaded=true;render();return}
+ firebase.initializeApp(cfg);db=firebase.firestore();auth=firebase.auth();
+ auth.onAuthStateChanged(u=>{S.user=u;S.me=u?u.uid:null;render()});
  const timer=setTimeout(()=>{$("status").hidden=false;$("status").textContent="Can't reach the castle yet. Data may be out of date."},10000);
  const ok=()=>{clearTimeout(timer);S.loaded=true};
  const err=()=>{clearTimeout(timer);S.loaded=true;render()};
  db.doc("league/main").onSnapshot(s=>{S.league=s.exists?s.data():null;const lg=L();$("setName").value=lg.name;$("setRoster").value=lg.rosterSize;if(!s.metadata.fromCache)ok();render()},err);
- db.doc("photos/main").onSnapshot(s=>{S.photos=s.exists?s.data():{};render()},()=>{});
+ db.collection("photos").onSnapshot(s=>{S.photos=Object.fromEntries(s.docs.map(d=>[d.id,d.data().src]));render()},()=>{});
  db.collection("teams").onSnapshot(s=>{S.teams=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
  db.collection("picks").onSnapshot(s=>{S.picks=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>BY[p.player]).sort((a,b)=>a.n-b.n);render()},err);
  db.collection("events").orderBy("at","desc").onSnapshot(s=>{S.events=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);

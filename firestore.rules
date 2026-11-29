@@ -1,0 +1,49 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function leaguePath() { return /databases/$(database)/documents/league/main; }
+    function league() { return get(leaguePath()).data; }
+    function isCommissioner() {
+      return signedIn() && exists(leaguePath()) && league().commissioner == request.auth.uid;
+    }
+
+    // League settings: first signed-in visitor creates it and becomes commissioner.
+    match /league/main {
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.commissioner == request.auth.uid;
+      allow update: if isCommissioner()
+                    && request.resource.data.commissioner == resource.data.commissioner;
+      allow delete: if isCommissioner();
+    }
+
+    // Each player writes only their own team; the commissioner can remove teams.
+    match /teams/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid
+                            && request.resource.data.name is string
+                            && request.resource.data.name.size() <= 40;
+      allow delete: if (signedIn() && request.auth.uid == uid) || isCommissioner();
+    }
+
+    // Picks: only while drafting, only for your own team (commissioner can pick for anyone).
+    match /picks/{pickId} {
+      allow read: if true;
+      allow create: if signedIn() && exists(leaguePath()) && league().status == 'draft'
+                    && (request.resource.data.by == request.auth.uid || isCommissioner());
+      allow update, delete: if isCommissioner();
+    }
+
+    // Scoring events and player photos: commissioner only.
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isCommissioner();
+    }
+    match /photos/{playerId} {
+      allow read: if true;
+      allow write: if isCommissioner()
+                   && (request.resource == null || request.resource.data.src.size() < 400000);
+    }
+  }
+}

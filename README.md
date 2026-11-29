@@ -1,11 +1,31 @@
 # The Traitors Draft League
 
-A fantasy draft league for **The Traitors US, Season 5** (Peacock, premieres Thursday, Jan 14, 2027 at 9pm ET).
+A fantasy draft league website for **The Traitors US, Season 5** (Peacock, premieres Thursday, Jan 14, 2027 at 9pm ET).
 
-- **Round table draft**: a snake draft around a round table with all 23 players. The commissioner shuffles the order and teams pick on their turn.
-- **Live standings**: the commissioner logs what happens each episode (shields, murders, banishments, Traitor reveals). Every team's points update right away for everyone.
-- **Scoring log and editable rules**: point values can be changed in the page.
-- **Portrait gallery**: the commissioner can upload a photo for each player. Without one, the player shows as a hooded cloak. Each portrait links to Peacock's official cast page.
+- **Google sign-in**: friends sign in, name their team and join.
+- **Round table snake draft**: the commissioner shuffles the order, and each team picks on its turn, live for everyone.
+- **Live standings**: after each episode the commissioner logs what happened (shields, murders, banishments, Traitor reveals). Everyone's points update instantly.
+- **Editable scoring** and a **portrait gallery**: the commissioner can upload a photo for each player. Without one, the player shows as a hooded cloak.
+
+It's a static site (`index.html`) hosted on GitHub Pages, with Firebase (free Spark plan) for sign-in and the shared database.
+
+## One-time setup (about 10 minutes)
+
+1. **Create a Firebase project.** Go to <https://console.firebase.google.com>, click **Add project**, give it a name (e.g. `traitors-draft`) and turn Google Analytics off. No billing is needed.
+2. **Turn on Google sign-in.** Go to **Build → Authentication → Get started → Sign-in method → Google → Enable**, choose a support email and save.
+3. **Allow your site's domain.** In **Authentication → Settings → Authorized domains**, click **Add domain** and enter `naomi-meininger.github.io`.
+4. **Create the database.** Go to **Build → Firestore Database → Create database**, pick a location near you and start in **production mode**.
+5. **Paste the security rules.** In Firestore, open the **Rules** tab, replace everything with the contents of [`firestore.rules`](firestore.rules) and click **Publish**.
+6. **Get your web config.** Go to **Project settings** (gear icon) → **Your apps** → the **</>** (Web) icon, register an app (no hosting needed) and copy the `firebaseConfig` values.
+7. **Paste the config.** Edit [`firebase-config.js`](firebase-config.js) in this repo (the pencil icon on GitHub works), replace each `PASTE_…` value, and commit. The web config is meant to be public; the rules protect the data.
+8. **Open the site** at <https://naomi-meininger.github.io/traitors-draft/>. Sign in, then click **Create the league**. Whoever creates the league becomes the commissioner, so do this first yourself.
+
+## Running the league
+
+1. Send friends the link. They sign in with Google and name their team.
+2. As commissioner, set the league name and players per team, then press **Start the draft**.
+3. Teams pick on their turn. You can pick for an absent team, undo the last pick or reset the draft.
+4. After each episode, log events in the **Scoring log**. **Everyone still in survived this episode** gives the survival points in one click.
 
 ## Default scoring
 
@@ -24,20 +44,14 @@ A fantasy draft league for **The Traitors US, Season 5** (Peacock, premieres Thu
 | Won a share of the pot | 25 |
 | Murdered / Banished | 0 (stops scoring) |
 
-## Where it runs
-
-`index.html` is one self-contained page. It runs as a Claude artifact on claude.ai and stores shared data through the artifact runtime (`claude.use("db")`, `claude.use("user")`, `claude.use("assets")`), which handles teams, picks, scoring events and photos.
-
-If you open the file anywhere else (locally, or on GitHub Pages), it still shows the table, the cast and the rules. Joining, drafting and scoring need the claude.ai version, because those features need the shared database. To host it on its own, swap the `db` calls for a backend such as Firebase or Supabase.
-
-### Data layout
+## Data layout (Firestore)
 
 | Path | Contents | Who can write |
 |---|---|---|
-| `league/main` | name, roster size, status, draft order, point overrides | commissioner |
-| `teams/{userId}` | team name | each player writes their own |
-| `picks/pNNN` | pick number, team, player | any contributor (on their turn) |
+| `league/main` | name, roster size, status, draft order, point overrides, commissioner uid | commissioner |
+| `teams/{uid}` | team name, owner's display name | that player |
+| `picks/pNNN` | pick number, team, player | that team during the draft, or the commissioner |
 | `events/{id}` | player, event type, episode | commissioner |
-| `photos/main` | map of player id → uploaded asset id | commissioner |
+| `photos/{playerId}` | resized JPEG as a data URL | commissioner |
 
-Cast list from Peacock's Season 5 announcement (Nov 17, 2026).
+Cast list from Peacock's Season 5 announcement (Nov 17, 2026). Not affiliated with Peacock or NBCUniversal.
