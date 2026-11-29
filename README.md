@@ -32,7 +32,7 @@ It's a static site (`index.html`) hosted on GitHub Pages, with Firebase (free Sp
 ## Running the league
 
 1. Send friends the link. They sign in with Google and name their team.
-2. As commissioner, set the league name and players per team, then press **Start the draft**.
+2. As commissioner, set the league name and press **Start the draft** once everyone has joined. The site splits the 23 players evenly: each team gets 23 ÷ teams players, rounded down. Everyone is drafted when it divides evenly; otherwise the last few go undrafted so no team has more players than another.
 3. Teams pick on their turn. You can pick for an absent team, undo the last pick or reset the draft.
 4. After each episode, everyone logs events for their own picks in the **Scoring log**. **My players still in survived this episode** gives survival points in one click (the commissioner's version covers everyone).
 

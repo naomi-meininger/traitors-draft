@@ -123,7 +123,6 @@ td.n,th.n{text-align:right;white-space:nowrap}td.n input{width:80px;text-align:r
    <h3>Commissioner</h3>
    <form id="setForm" class="row">
     <label>League name<input id="setName" maxlength="60"></label>
-    <label>Players per team<input id="setRoster" type="number" min="1" max="23"></label>
     <button>Save</button>
    </form>
    <p id="pickMath" class="muted small"></p>
@@ -244,7 +243,9 @@ function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id
  $("createBox").hidden=!(S.loaded&&db&&S.me&&!S.league);
  $("joinBox").hidden=!(db&&S.loaded&&S.league&&setup&&!mine&&S.me);
  $("setupBox").hidden=!(S.admin&&setup);
- if(S.admin&&setup){const T=S.teams.length,r=lg.rosterSize;$("pickMath").textContent=`${T} team${T===1?"":"s"} × ${r} = ${Math.min(T*r,23)} picks from 23 players${T*r>23?" (the last round runs short)":""}. Snake order is shuffled when you start.`;$("startBtn").disabled=T<1}
+ if(S.admin&&setup){const T=S.teams.length,r=T?Math.floor(CAST.length/T):0,left=CAST.length-r*T;
+  $("pickMath").textContent=T<2?"Waiting for at least 2 teams to join.":r<1?`${T} teams is more than the 23 players, so not everyone could draft one. Remove some teams to start.`:`${T} teams → ${r} players each (${r*T} of 23 drafted)${left?`. The last ${left} player${left===1?"":"s"} stay${left===1?"s":""} undrafted so every team gets the same number`:". Every player gets drafted"}. Snake order is shuffled when you start.`;
+  $("startBtn").disabled=T<2||r<1}
  $("draftBox").hidden=!(lg.status==="draft"&&!d.done);$("doneBox").hidden=!d.done;
  if(lg.status==="draft"&&!d.done){$("pickNo").textContent=`Round ${Math.floor(d.n/d.T)+1} · pick ${d.n+1} of ${d.total}`;
   $("clock").textContent=d.clock===S.me?"You're on the clock":`${teamName(d.clock)} is picking`;
@@ -289,8 +290,8 @@ $("table").addEventListener("keydown",e=>{const g=e.target.closest(".seat");if(g
 $("avail").addEventListener("click",e=>{const b=e.target.closest(".pl");if(b){S.sel=b.dataset.p;render()}});
 $("q").addEventListener("input",e=>{S.q=e.target.value;render()});
 $("joinForm").addEventListener("submit",async e=>{e.preventDefault();const n=$("teamName").value.trim();if(!n)return;try{await db.doc("teams/"+S.me).set({name:n.slice(0,40),owner:(S.user.displayName||"").slice(0,60),at:Date.now()});toast("You're in. Trust no one.")}catch(err){fail(err)}});
-$("setForm").addEventListener("submit",e=>{e.preventDefault();const r=Math.max(1,Math.min(23,parseInt($("setRoster").value)||3));saveLeague({name:$("setName").value.trim().slice(0,60)||"The Traitors Draft League",rosterSize:r}).then(()=>toast("Saved."))});
-$("startBtn").addEventListener("click",()=>{const ids=S.teams.map(t=>t.id);for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}saveLeague({status:"draft",order:ids})});
+$("setForm").addEventListener("submit",e=>{e.preventDefault();saveLeague({name:$("setName").value.trim().slice(0,60)||"The Traitors Draft League"}).then(()=>toast("Saved."))});
+$("startBtn").addEventListener("click",()=>{const ids=S.teams.map(t=>t.id),rs=Math.floor(CAST.length/ids.length);if(ids.length<2||rs<1)return;for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}saveLeague({status:"draft",order:ids,rosterSize:rs})});
 $("pickBtn").addEventListener("click",async()=>{const d=draft(),p=S.sel;if(!p||!d.clock||ownerOf()[p])return;$("pickBtn").disabled=true;
  const ref=db.doc("picks/"+p);try{const s=await ref.get();if(s.exists||S.picks.length!==d.n){toast("Someone just picked. Board refreshed.");return}await ref.set({n:d.n,by:d.clock,player:p,at:Date.now()});S.sel=null;toast(`${BY[p].name} takes a seat.`)}catch(e){fail(e)}finally{render()}});
 $("undoBtn").addEventListener("click",async()=>{const last=S.picks[S.picks.length-1];if(last)try{await db.doc("picks/"+last.id).delete()}catch(e){fail(e)}});
@@ -334,7 +335,7 @@ render();
  const timer=setTimeout(()=>{S.stall=true;render()},10000);
  const ok=()=>{clearTimeout(timer);S.loaded=true;S.stall=false};
  const err=e=>{clearTimeout(timer);S.loaded=true;S.dbErr=e?.code||"unknown";console.error("Firestore",e?.code,e?.message);render()};
- db.doc("league/main").onSnapshot(s=>{S.league=s.exists?s.data():null;const lg=L();$("setName").value=lg.name;$("setRoster").value=lg.rosterSize;if(!s.metadata.fromCache)ok();render()},err);
+ db.doc("league/main").onSnapshot(s=>{S.league=s.exists?s.data():null;const lg=L();$("setName").value=lg.name;if(!s.metadata.fromCache)ok();render()},err);
  db.collection("photos").onSnapshot(s=>{S.photos=Object.fromEntries(s.docs.map(d=>[d.id,d.data().src]));render()},()=>{});
  db.collection("teams").onSnapshot(s=>{S.teams=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
  db.collection("picks").onSnapshot(s=>{S.picks=s.docs.map(d=>({id:d.id,...d.data()})).filter(p=>BY[p.player]).sort((a,b)=>a.n-b.n);render()},err);
