@@ -236,7 +236,9 @@ function render(){const lg=L(),d=draft(),own=ownerOf(),mine=S.teams.some(t=>t.id
  $("lname").textContent=lg.name;document.title=lg.name.slice(0,40);
  drawTable();
  S.admin=!!(S.me&&S.league&&S.league.commissioner===S.me);
- $("status").hidden=S.loaded&&!S.noConfig;if(S.noConfig)$("status").innerHTML='<span class="notice">This site isn\'t connected to Firebase yet. Follow the setup steps in the README, then reload. You can still browse the cast and rules.</span>';
+ const DBM={"permission-denied":"The database rules are blocking the site. In Firestore → Rules, paste firestore.rules and click Publish.","not-found":"No Firestore database found. In Firebase, open Firestore Database → Create database (keep the database ID as (default)).","failed-precondition":"Firestore isn't ready. In Firebase, open Firestore Database → Create database (keep the database ID as (default))."};
+ const dbMsg=S.dbErr?(DBM[S.dbErr]||"The database returned an error.")+" ("+S.dbErr+")":S.stall?"Can't reach the database. In Firebase, make sure Firestore Database is created with the ID (default). If it is, an ad blocker or privacy extension may be blocking firestore.googleapis.com.":"";
+ $("status").hidden=!(S.noConfig||dbMsg||!S.loaded);if(dbMsg){$("status").innerHTML='<span class="notice"></span>';$("status").firstChild.textContent=dbMsg}if(S.noConfig)$("status").innerHTML='<span class="notice">This site isn\'t connected to Firebase yet. Follow the setup steps in the README, then reload. You can still browse the cast and rules.</span>';
  const ab=$("authBox");ab.hidden=!auth;if(auth){const want=S.me?"in:"+S.me:"out";if(ab.dataset.s!==want){ab.dataset.s=want;ab.innerHTML=S.me?`<span class="muted small">Signed in as <b></b></span><button class="sm" id="outBtn">Sign out</button>`:`<span class="muted small">Sign in to join, draft and track your team.</span><button class="go" id="inBtn">Sign in with Google</button>`;if(S.me)ab.querySelector("b").textContent=S.user.displayName||S.user.email||"you"}}
  $("createBox").hidden=!(S.loaded&&db&&S.me&&!S.league);
  $("joinBox").hidden=!(db&&S.loaded&&S.league&&setup&&!mine&&S.me);
@@ -321,9 +323,9 @@ render();
  firebase.initializeApp(cfg);db=firebase.firestore();auth=firebase.auth();
  auth.onAuthStateChanged(u=>{S.user=u;S.me=u?u.uid:null;render()});
  auth.getRedirectResult().catch(authErr);
- const timer=setTimeout(()=>{$("status").hidden=false;$("status").textContent="Can't reach the castle yet. Data may be out of date."},10000);
- const ok=()=>{clearTimeout(timer);S.loaded=true};
- const err=()=>{clearTimeout(timer);S.loaded=true;render()};
+ const timer=setTimeout(()=>{S.stall=true;render()},10000);
+ const ok=()=>{clearTimeout(timer);S.loaded=true;S.stall=false};
+ const err=e=>{clearTimeout(timer);S.loaded=true;S.dbErr=e?.code||"unknown";console.error("Firestore",e?.code,e?.message);render()};
  db.doc("league/main").onSnapshot(s=>{S.league=s.exists?s.data():null;const lg=L();$("setName").value=lg.name;$("setRoster").value=lg.rosterSize;if(!s.metadata.fromCache)ok();render()},err);
  db.collection("photos").onSnapshot(s=>{S.photos=Object.fromEntries(s.docs.map(d=>[d.id,d.data().src]));render()},()=>{});
  db.collection("teams").onSnapshot(s=>{S.teams=s.docs.map(d=>({id:d.id,...d.data()}));render()},err);
